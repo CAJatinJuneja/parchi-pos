@@ -81,7 +81,7 @@ object CloudSetup {
      */
     internal fun prepare(c: Context, me: Cloud.Me) {
         val db = Store.db(c)
-        forgetAccount(db)
+        forgetAccount(db, keepExpensesOf = me.deviceId)
         val names = LinkedHashMap<String, Pair<String, Long>>() // customer id → (name as last typed, when)
         fun customer(name: String, time: Long): String? {
             if (name.isBlank()) return null
@@ -104,6 +104,11 @@ object CloudSetup {
             val cid = customer(r.customer, r.time) ?: continue
             val raw = Store.raw(c, "receipt", r.uid) ?: continue
             Store.putReceiptRecord(c, r.uid, Receipts.toData(r.copy(customerId = cid, deviceId = me.deviceId), raw.data), raw.updatedAt, raw.fieldTimes, 0, dirty = true, src = Src.OWN)
+        }
+        // Expenses recorded before connecting are this device's: stamped with its id, they go up like its bills.
+        for (r in Store.records(c, "expense")) {
+            if (!r.data.isNull("deviceId") && r.data.optString("deviceId").isNotEmpty()) continue
+            Store.saveRecord(c, r.copy(data = JSONObject(r.data.toString()).put("deviceId", me.deviceId).put("origin", me.name), outletId = me.outletId, dirty = true))
         }
         val now = System.currentTimeMillis()
         for ((id, v) in names) {
@@ -131,9 +136,10 @@ object CloudSetup {
      */
     fun disconnect(c: Context) {
         Live.stop()
+        val mine = Cloud.me(c)?.deviceId
         Store.tx(c) { db ->
             db.execSQL("DELETE FROM kv WHERE (key LIKE 'cloud.%' AND key != 'cloud.server') OR key LIKE 'inv.%'")
-            forgetAccount(db)
+            forgetAccount(db, keepExpensesOf = mine)
         }
     }
 
@@ -142,12 +148,24 @@ object CloudSetup {
      * into another account. The menu stays, as the device's own (no sequence
      * number, no PIN signature), so the till keeps working.
      */
-    private fun forgetAccount(db: SQLiteDatabase) {
+    private fun forgetAccount(db: SQLiteDatabase, keepExpensesOf: String?) {
         db.delete("bills", "src = ?", arrayOf(Src.CLOUD))
         db.delete("receipts", "src = ?", arrayOf(Src.CLOUD))
         db.execSQL("UPDATE bills SET seq = 0, dirty = 0, sync_error = NULL")
         db.execSQL("UPDATE receipts SET seq = 0, dirty = 0, sync_error = NULL")
-        db.delete("records", "kind NOT IN ('category','menuItem') OR deleted = 1", null)
+        db.delete("records", "kind NOT IN ('category','menuItem','expense') OR deleted = 1", null)
+        // Expenses: this device's own stay, as its own again (no device id until it connects); the account's others go.
+        val drop = ArrayList<String>()
+        val keep = ArrayList<Pair<String, JSONObject>>()
+        db.rawQuery("SELECT id, data FROM records WHERE kind = 'expense'", null).use { cur ->
+            while (cur.moveToNext()) {
+                val d = JSONObject(cur.getString(1))
+                val dev = if (d.isNull("deviceId")) null else d.optString("deviceId").ifEmpty { null }
+                if (dev == null || dev == keepExpensesOf) keep += cur.getString(0) to d.put("deviceId", JSONObject.NULL) else drop += cur.getString(0)
+            }
+        }
+        drop.forEach { db.delete("records", "kind = 'expense' AND id = ?", arrayOf(it)) }
+        keep.forEach { (id, d) -> db.update("records", android.content.ContentValues().apply { put("data", d.toString()); putNull("outlet_id") }, "kind = 'expense' AND id = ?", arrayOf(id)) }
         db.execSQL("UPDATE records SET seq = 0, dirty = 0, by_user = NULL, proof = NULL, sync_error = NULL")
     }
 

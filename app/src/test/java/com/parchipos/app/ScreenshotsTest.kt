@@ -143,6 +143,12 @@ class ScreenshotsTest {
             else apply("bill", sale.uid, me.outletId, Bills.toData(sale, null), dev.first)
         }
 
+        // The day's expenses: milk from the drawer, gas by UPI, a repair the owner paid.
+        val today = Expenses.dayOf(now)
+        Expenses.add(c, today, 350.0, "Milk & dairy", Expenses.CASH, "Amul, 10 L")
+        Expenses.add(c, today, 120.0, "Gas", Expenses.UPI, "")
+        Expenses.add(c, today, 500.0, "Repairs", Expenses.OWNER, "Freezer door")
+
         // Tables: T1 eating (two rounds), T2 bill printed, T5 just seated.
         val tables = Tables.tables(c)
         val t1 = Tables.open(c, tables.first { it.name == "T1" }, 4)
@@ -179,6 +185,21 @@ class ScreenshotsTest {
     }
 
     private fun shot(name: String, a: Activity) = save(name, a.window.decorView)
+
+    /** A scrolling screen top to bottom: its scroll view's content, laid out at full height. */
+    private fun shotFull(name: String, a: Activity) {
+        idle()
+        val scroll = find(a.window.decorView) { it is android.widget.ScrollView } as? ViewGroup ?: return shot(name, a)
+        val content = scroll.getChildAt(0)
+        val w = scroll.width.takeIf { it > 0 } ?: c.resources.displayMetrics.widthPixels
+        content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        content.layout(0, 0, content.measuredWidth, content.measuredHeight)
+        val bmp = Bitmap.createBitmap(content.measuredWidth, content.measuredHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(c.getColor(R.color.bg))
+        content.draw(canvas)
+        FileOutputStream(File(out, "$name.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
     private fun shot(name: String, d: Dialog) = save(name, d.window!!.decorView)
 
     private fun find(v: View, pred: (View) -> Boolean): View? {
@@ -225,7 +246,9 @@ class ScreenshotsTest {
         single.take(1).forEach { tap(tableTill.window.decorView, it.name) }
         shot("${prefix}07-till-table", tableTill)
 
-        shot("${prefix}08-sales", Robolectric.buildActivity(SalesActivity::class.java).setup().get())
+        val sales = Robolectric.buildActivity(SalesActivity::class.java).setup().get()
+        shot("${prefix}08-sales", sales)
+        if (full) shotFull("${prefix}08b-sales-full", sales)
         if (!full) return
         shot("${prefix}09-dues", Robolectric.buildActivity(LedgerActivity::class.java).setup().get())
         shot("${prefix}10-menu", Robolectric.buildActivity(MenuActivity::class.java).setup().get())
