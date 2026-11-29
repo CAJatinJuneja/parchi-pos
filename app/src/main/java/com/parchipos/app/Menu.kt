@@ -7,7 +7,10 @@ import java.util.Locale
 import java.util.UUID
 
 /** One size or flavour of an item: "Half", "Cone", "Mint". */
-data class Variant(val label: String, val price: Double, val id: String = "")
+data class Variant(val label: String, val price: Double, val id: String = "", val channelPrices: Map<String, Double> = emptyMap()) {
+    /** What this size costs on [channel] (Swiggy, Zomato), set in the portal; the menu price where it has none. */
+    fun priceOn(channel: String?): Double = channel?.let(channelPrices::get) ?: price
+}
 
 data class MenuItem(
     val id: String,
@@ -27,7 +30,11 @@ data class MenuItem(
     val tax: Double? = null,
     /** Greyed out on every device of the outlet until it is back (Parchi Cloud). */
     val soldOut: Boolean = false,
-)
+    /** Its own price on each platform (Swiggy, Zomato), set in the portal (plan §17). */
+    val channelPrices: Map<String, Double> = emptyMap(),
+) {
+    fun priceOn(channel: String?): Double = channel?.let(channelPrices::get) ?: price
+}
 
 /**
  * The menu: category and menu item records in parchi.db, the same records
@@ -184,6 +191,11 @@ object Menu {
         return id
     }
 
+    private fun channelPrices(o: JSONObject): Map<String, Double> {
+        val cp = o.optJSONObject("channelPrices") ?: return emptyMap()
+        return cp.keys().asSequence().filter { !cp.isNull(it) }.associateWith { Protocol.rupees(cp.optLong(it)) }
+    }
+
     private fun fromRecord(r: Store.Rec, cats: Map<String, Store.Rec>): MenuItem {
         val d = r.data
         val catId = d.optStringOrNull("categoryId")
@@ -195,7 +207,8 @@ object Menu {
             name = d.optString("name"),
             price = Protocol.rupees(d.optLong("price")),
             category = cat?.data?.optString("name") ?: "",
-            variants = (0 until va.length()).map { va.getJSONObject(it).let { v -> Variant(v.optString("label"), Protocol.rupees(v.optLong("price")), v.optString("id")) } },
+            variants = (0 until va.length()).map { va.getJSONObject(it).let { v -> Variant(v.optString("label"), Protocol.rupees(v.optLong("price")), v.optString("id"), channelPrices(v)) } },
+            channelPrices = channelPrices(d),
             sort = d.optDouble("sort", 0.0),
             categoryId = if (cat != null) catId else null,
             tax = own ?: cat?.data?.optDouble("taxRate")?.takeUnless(Double::isNaN),
@@ -209,7 +222,13 @@ object Menu {
         o.put("price", Protocol.paise(item.variants.firstOrNull()?.price ?: item.price))
         o.putOrRemove("categoryId", categoryId)
         o.put("variants", JSONArray().apply {
-            item.variants.forEach { put(JSONObject().put("id", it.id.ifEmpty { Store.randomId("v") }).put("label", it.label).put("price", Protocol.paise(it.price))) }
+            // A size's platform prices are set in the portal: an edit here keeps them (matched by size id).
+            val kept = base?.optJSONArray("variants")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.associate { it.optString("id") to it.optJSONObject("channelPrices") } }.orEmpty()
+            item.variants.forEach {
+                val v = JSONObject().put("id", it.id.ifEmpty { Store.randomId("v") }).put("label", it.label).put("price", Protocol.paise(it.price))
+                kept[it.id]?.let { cp -> v.put("channelPrices", cp) }
+                put(v)
+            }
         })
         o.put("sort", item.sort)
         return o

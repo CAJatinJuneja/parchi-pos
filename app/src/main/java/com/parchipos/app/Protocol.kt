@@ -26,7 +26,7 @@ object Protocol {
         "bill" to linkedMapOf(
             "void" to listOf("voided", "voidReason"),
             // A table bill is printed first and settled when the guest pays: settling is a payment edit.
-            "payment" to listOf("payment", "customerId", "customer", "settledAt"),
+            "payment" to listOf("payment", "customerId", "customer", "settledAt", "channel", "channelOrderId"),
             "date" to listOf("day", "time", "billNo", "token", "invoiceNo"),
             "content" to listOf("lines", "discount", "discountReason", "approvals", "letter", "deviceId", "origin",
                 "orderId", "table", "roundIds", "covers", "serviceChargePct"),

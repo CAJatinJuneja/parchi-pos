@@ -479,6 +479,8 @@ internal object Bills {
         // A table bill printed but not paid yet has no payment until it is settled.
         o.put("payment", if (s.payment.isEmpty()) JSONObject.NULL else s.payment)
         o.putOrRemove("settledAt", s.settledAt)
+        o.putOrRemove("channel", s.channel)
+        o.putOrRemove("channelOrderId", s.channelOrderId)
         o.put("customer", s.customer)
         o.putOrRemove("customerId", s.customerId)
         o.putOrRemove("invoiceNo", s.invoiceNo)
@@ -571,6 +573,8 @@ internal object Bills {
             covers = if (o.has("covers") && !o.isNull("covers")) o.getInt("covers") else null,
             serviceChargePct = o.optDouble("serviceChargePct", 0.0).takeIf { !it.isNaN() } ?: 0.0,
             settledAt = if (o.has("settledAt") && !o.isNull("settledAt")) o.getLong("settledAt") else null,
+            channel = if (o.isNull("channel")) null else o.optString("channel").ifEmpty { null },
+            channelOrderId = if (o.isNull("channelOrderId")) null else o.optString("channelOrderId").ifEmpty { null },
         )
     }
 }

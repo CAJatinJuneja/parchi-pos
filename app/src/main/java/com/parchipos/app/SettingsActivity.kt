@@ -118,6 +118,36 @@ class SettingsActivity : ParchiActivity() {
 
         findViewById<Button>(R.id.btnSave).setOnClickListener { if (save()) finish() }
         findViewById<Button>(R.id.btnTest).setOnClickListener { testPrint(kitchen = false) }
+        findViewById<Button>(R.id.btnFindPrinter).setOnClickListener { findPrinter(kitchen = false) }
+        findViewById<Button>(R.id.btnFindKitchen).setOnClickListener { findPrinter(kitchen = true) }
+        findViewById<CheckBox>(R.id.saleSound).apply {
+            isChecked = Feedback.soundOn(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on -> Feedback.setSound(this@SettingsActivity, on) }
+        }
+        // Swiggy and Zomato orders: an outlet on Parchi Cloud sets them in the portal; a device of its own, here.
+        if (!Cloud.connected(this)) {
+            val card = findViewById<LinearLayout>(R.id.tillCard)
+            for (ch in listOf(Channels.SWIGGY, Channels.ZOMATO)) {
+                val name = Channels.label(this, ch)
+                card.addView(CheckBox(this).apply {
+                    text = getString(R.string.take_channel, name)
+                    textSize = 15f
+                    minHeight = dp(48)
+                    setTextColor(getColor(R.color.ink))
+                    isChecked = ch in Channels.available(this@SettingsActivity)
+                    setOnCheckedChangeListener { _, on ->
+                        val now = Channels.available(this@SettingsActivity)
+                        Channels.setLocal(this@SettingsActivity, if (on) now + ch else now - ch)
+                    }
+                })
+                card.addView(TextView(this).apply {
+                    text = getString(R.string.take_channel_hint, name)
+                    textSize = 13f
+                    setTextColor(getColor(R.color.ink_faint))
+                    setPadding(dp(32), 0, 0, dp(6))
+                })
+            }
+        }
         findViewById<Button>(R.id.btnTestKitchen).setOnClickListener { testPrint(kitchen = true) }
         findViewById<Button>(R.id.btnCopyLog).setOnClickListener {
             try {
@@ -462,6 +492,56 @@ class SettingsActivity : ParchiActivity() {
         s.isNotBlank() && s.length <= 253 && Regex("^[A-Za-z0-9.\\-]+$").matches(s)
 
     /** Saves first, so the test uses exactly what is on screen. */
+    /**
+     * Looks for network printers on this phone's Wi-Fi and lists them; tapping one fills in
+     * its address, saves, and prints a test slip so the person can see it was the right one.
+     */
+    private fun findPrinter(kitchen: Boolean) {
+        val pad = dp(24)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, dp(8), pad, 0) }
+        val status = TextView(this).apply { textSize = 15f; setTextColor(getColor(R.color.ink_soft)) }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        box.addView(status)
+        box.addView(list)
+        var cancel: () -> Unit = {}
+        lateinit var dialog: AlertDialog
+        fun start() {
+            list.removeAllViews()
+            val own = PrinterScan.localAddress()
+            if (own == null) { status.text = getString(R.string.find_no_wifi); return }
+            status.text = getString(R.string.find_looking, own.substringBeforeLast('.') + ".x")
+            cancel = PrinterScan.scan(
+                onFound = { host ->
+                    list.addView(Button(this).apply {
+                        text = getString(R.string.find_found_one, host)
+                        isAllCaps = false
+                        textSize = 16f
+                        setTextColor(getColor(R.color.ink))
+                        setBackgroundResource(R.drawable.tile)
+                        setOnClickListener {
+                            (if (kitchen) kitchenIp else printerIp).setText(host)
+                            (if (kitchen) kitchenPort else printerPort).setText(Prefs.DEF_PRINTER_PORT.toString())
+                            dialog.dismiss()
+                            toast(getString(R.string.printer_set, host))
+                            testPrint(kitchen)
+                        }
+                    }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56)).apply { topMargin = dp(10) })
+                },
+                onDone = { all -> status.text = getString(if (all.isEmpty()) R.string.find_none else R.string.find_done) },
+            )
+        }
+        dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.find_title)
+            .setView(ScrollView(this).apply { addView(box) })
+            .setPositiveButton(R.string.find_again, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { cancel(); start() } }
+        dialog.setOnDismissListener { cancel() }
+        dialog.show()
+        start()
+    }
+
     private fun testPrint(kitchen: Boolean) {
         if (!save(quiet = false)) return
         val shop = readShop()

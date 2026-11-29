@@ -46,6 +46,8 @@ data class ApprovalNote(val action: String, val userId: String, val name: String
 
 /** The payment mode of a bill put on the customer's account (udhaar). */
 const val CREDIT = "CREDIT"
+/** Paid to Swiggy or Zomato, which pays the shop later (plan §17). */
+const val ONLINE = "ONLINE"
 
 data class Sale(
     val id: String,
@@ -97,7 +99,12 @@ data class Sale(
     val serviceChargePct: Double = 0.0,
     /** When a table bill was paid; null until then, and on counter bills. */
     val settledAt: Long? = null,
+    /** A Swiggy or Zomato order (plan §17): paid to the platform (payment ONLINE), its order number if typed. */
+    val channel: String? = null,
+    val channelOrderId: String? = null,
 ) {
+    /** Paid to a platform, not at the counter: in the day's sales, in no drawer. */
+    val online: Boolean get() = payment == ONLINE
     /** What the slip and the screen call it: "A12", or "12" without a letter. */
     val label: String get() = letter + token
     val mine: Boolean get() = phone.isEmpty()
@@ -166,7 +173,9 @@ object Sales {
      * or put on the customer's account (connected, that account is a customer record).
      */
     fun setPayment(c: Context, uid: String, payment: String, approval: Manager.Approval? = null) = edit(c, uid, "payment", approval) {
-        it.copy(payment = payment, customerId = if (payment == CREDIT) it.customerId ?: Customers.ensure(c, it.customer) else it.customerId)
+        it.copy(payment = payment, customerId = if (payment == CREDIT) it.customerId ?: Customers.ensure(c, it.customer) else it.customerId,
+            // Moved off a platform, it is the counter's again.
+            channel = if (payment == ONLINE) it.channel else null, channelOrderId = if (payment == ONLINE) it.channelOrderId else null)
     }
 
     /**

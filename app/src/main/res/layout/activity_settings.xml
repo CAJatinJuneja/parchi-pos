@@ -77,6 +77,16 @@
                     android:hint="9100"
                     android:importantForAutofill="no"
                     android:inputType="number" />
+
+                <!-- No typing an address: looks for printers on this phone's Wi-Fi (PrinterScan). -->
+                <Button
+                    android:id="@+id/btnFindPrinter"
+                    style="@style/PayButton"
+                    android:layout_width="match_parent"
+                    android:layout_weight="0"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/btn_find_printer"
+                    android:textColor="@color/accent" />
             </LinearLayout>
 
             <LinearLayout
@@ -215,6 +225,15 @@
                     android:hint="9100"
                     android:importantForAutofill="no"
                     android:inputType="number" />
+
+                <Button
+                    android:id="@+id/btnFindKitchen"
+                    style="@style/PayButton"
+                    android:layout_width="match_parent"
+                    android:layout_weight="0"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/btn_find_printer"
+                    android:textColor="@color/accent" />
             </LinearLayout>
 
             <LinearLayout
@@ -471,6 +490,28 @@
             android:textColor="@color/on_accent"
             android:textSize="15sp"
             android:textStyle="bold" />
+
+        <!-- ── On the till ─────────────────────────────────────── -->
+        <LinearLayout
+            android:id="@+id/tillCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/SectionLabel" android:text="@string/section_till" />
+
+            <CheckBox
+                android:id="@+id/saleSound"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/sale_sound"
+                android:textColor="@color/ink"
+                android:textSize="15sp" />
+        </LinearLayout>
 
         <!-- ── Activity ───────────────────────────────────────── -->
         <LinearLayout

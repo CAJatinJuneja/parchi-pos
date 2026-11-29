@@ -133,7 +133,7 @@ class TablesScreensTest {
 
         // Back on the grid T1 is running with what went to the kitchen.
         val grid2 = Robolectric.buildActivity(TablesActivity::class.java).setup().get()
-        assertTrue(byText(grid2.window.decorView, "₹500 ·").isShown)
+        assertTrue(byText(grid2.window.decorView, "● ₹500 ·").isShown)
 
         // The order: print the bill (sync first, then the preview with the 5% service charge).
         val screen = Robolectric.buildActivity(OrderActivity::class.java, Intent(c, OrderActivity::class.java).putExtra(OrderActivity.EXTRA_ORDER, order.id)).setup().get()
