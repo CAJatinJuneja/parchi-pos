@@ -200,7 +200,7 @@ class CloudActivity : ParchiActivity() {
                     SyncEngine.kick(this)
                     Live.start(this)
                 }.onFailure { e ->
-                    AlertDialog.Builder(this).setMessage(e.message ?: e.javaClass.simpleName).setPositiveButton(android.R.string.ok, null).show()
+                    AlertDialog.Builder(this).setMessage(pairError(e)).setPositiveButton(android.R.string.ok, null).show()
                 }
             }
         }
@@ -277,5 +277,21 @@ class CloudActivity : ParchiActivity() {
             m < 48 * 60 -> getString(R.string.seen_hours, (m / 60).toInt())
             else -> getString(R.string.seen_days, (m / 1440).toInt())
         }
+    }
+
+    /** What went wrong connecting, and what to do about it, in words for the person holding the phone. */
+    private fun pairError(e: Throwable): String {
+        val code = (e as? CloudApi.ApiError)?.code ?: return e.message ?: e.javaClass.simpleName
+        return getString(when (code) {
+            "unknown_code" -> R.string.pair_err_unknown
+            "code_used" -> R.string.pair_err_used
+            "code_revoked", "code_expired" -> R.string.pair_err_gone
+            "licence_full" -> R.string.pair_err_full
+            "licence_expired" -> R.string.pair_err_expired
+            "account_closed" -> R.string.pair_err_closed
+            "slow_down" -> R.string.pair_err_slow
+            "offline" -> R.string.pair_err_offline
+            else -> return e.message ?: code
+        })
     }
 }

@@ -57,6 +57,7 @@ class OrderActivity : ParchiActivity() {
         }
         root.addView(actions)
         setContentView(root)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onResume() {

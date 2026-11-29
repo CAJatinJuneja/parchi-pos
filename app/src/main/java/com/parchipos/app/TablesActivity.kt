@@ -72,6 +72,7 @@ class TablesActivity : ParchiActivity() {
         }
         root.addView(ScrollView(this).apply { addView(list) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onResume() {
@@ -166,13 +167,14 @@ class TablesActivity : ParchiActivity() {
         body.addView(top)
         val lines = ArrayList<Pair<String, Int>>()
         if (busy) {
-            lines += getString(R.string.tile_running, MainActivity.rs(s.sent), s.since?.let { duration(Cloud.now(this) - it) } ?: "") to R.color.accent
+            // A shape with each state as well as its colour: ● running, ₹ to settle, ○ free.
+            lines += ("● " + getString(R.string.tile_running, MainActivity.rs(s.sent), s.since?.let { duration(Cloud.now(this) - it) } ?: "")) to R.color.accent
             if (s.running.size > 1) lines += getString(R.string.tile_parties, s.running.size) to R.color.ink_soft
             if (s.covers > 0) lines += resources.getQuantityString(R.plurals.order_guests, s.covers, s.covers) to R.color.ink_soft
         }
-        for (b in s.toSettle) lines += getString(R.string.tile_to_settle, MainActivity.rs(b.total)) to R.color.warn
+        for (b in s.toSettle) lines += ("₹ " + getString(R.string.tile_to_settle, MainActivity.rs(b.total))) to R.color.warn
         if (s.notOnBill > 0) lines += resources.getQuantityString(R.plurals.tile_not_on_bill, s.notOnBill, s.notOnBill) to R.color.danger
-        if (lines.isEmpty()) lines += getString(if (s.table.active) R.string.tile_free else R.string.tile_off) to R.color.ink_faint
+        if (lines.isEmpty()) lines += getString(if (s.table.active) R.string.tile_free_mark else R.string.tile_off) to R.color.ink_faint
         for ((t, colour) in lines) body.addView(TextView(this).apply {
             text = t
             textSize = 14f

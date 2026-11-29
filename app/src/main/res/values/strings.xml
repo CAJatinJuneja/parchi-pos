@@ -13,7 +13,7 @@
     <string name="pay_upi">UPI</string>
     <string name="btn_clear">Clear</string>
     <string name="btn_charge">Print · %1$d · %2$s</string>
-    <string name="toast_printing">Token %1$s — printing…</string>
+    <string name="toast_printing">Token %1$s · %2$s saved · printing…</string>
     <string name="btn_save_only">Save</string>
     <string name="bill_day_today">Today</string>
     <string name="bill_day_past">%1$s  ✕</string>
@@ -21,7 +21,7 @@
     <string name="toast_bill_day">This order goes on %1$s. Tap ✕ for today.</string>
     <string name="toast_bill_day_today">Back to today\'s bills</string>
     <string name="btn_add_missed">+ Add a missed bill for this day</string>
-    <string name="toast_sale_saved">Token %1$s saved — not printed. Print it later from Sales.</string>
+    <string name="toast_sale_saved">Token %1$s · %2$s saved, not printed. Print it from Sales.</string>
     <string name="save_failed">Could not save this sale, so nothing was printed: %1$s</string>
     <string name="print_failed_title">Token %1$s did not print</string>
     <string name="print_failed_body">The sale is saved. %1$s\n\nRetry now, or reprint it later from Sales.</string>
@@ -80,7 +80,7 @@
     <string name="day_voided">%1$d voided</string>
     <string name="btn_share_summary">Share summary</string>
     <string name="btn_export_day">Export day</string>
-    <string name="btn_export_all">Export all sales (CSV)</string>
+    <string name="btn_export_all">Export all sales (for Excel)</string>
     <string name="section_bills">BILLS</string>
     <string name="no_bills">No bills on this day.</string>
     <string name="bill_title">Token %1$s · %2$s</string>
@@ -163,7 +163,7 @@
     <string name="btn_copy_log">Copy log</string>
     <string name="toast_log_copied">Print log copied</string>
     <string name="test_ok">Test slip sent to %1$s</string>
-    <string name="test_fail">Could not print on %1$s — %2$s</string>
+    <string name="test_fail">Couldn\'t print on %1$s (%2$s). Is the printer on, with paper, and on the same Wi-Fi as this phone? Tap Find my printer to look for it.</string>
     <string name="bad_ip">Enter a valid printer address, e.g. 192.168.1.200</string>
     <string name="bad_port">Port must be between 1 and 65535.</string>
     <string name="version_line">Version %1$s</string>
@@ -343,7 +343,7 @@
 
     <!-- ── Tables (dine-in) ─────────────────────────────────── -->
     <string name="btn_tables">Tables</string>
-    <string name="btn_counter">Counter</string>
+    <string name="btn_counter">Till</string>
     <string name="btn_back_tables">‹ Tables</string>
     <string name="btn_order">Order</string>
     <string name="title_tables">Tables</string>
@@ -381,7 +381,7 @@
     <string name="btn_bill_rest">Bill the rest</string>
     <string name="btn_settle">Settle</string>
     <string name="btn_reopen">Reopen</string>
-    <string name="btn_more">More…</string>
+    <string name="btn_more">Move or cancel…</string>
     <string name="order_more_move">Move to another table</string>
     <string name="order_more_merge">Combine with another table</string>
     <string name="order_more_guests">Number of guests</string>
@@ -425,6 +425,33 @@
     <string name="day_unsettled">Not settled yet: %1$s (%2$d)</string>
     <string name="day_service_charge">Service charge: %1$s</string>
 
+    <!-- UX "now" pass -->
+    <string name="section_till">On the till</string>
+    <string name="sale_sound">Sound and buzz when a sale is saved</string>
+    <string name="btn_find_printer">Find my printer</string>
+    <string name="find_title">Find my printer</string>
+    <string name="find_looking">Looking for printers on this Wi-Fi (%1$s)…</string>
+    <string name="find_no_wifi">This phone isn\'t on Wi-Fi. Connect it to the same Wi-Fi as the printer, then try again.</string>
+    <string name="find_none">No printer found.\n\nCheck that the printer is switched on, and that it is on the same Wi-Fi router as this phone (by cable or Wi-Fi). Then try again.\n\nA Bluetooth printer? Choose Bluetooth above.</string>
+    <string name="find_found_one">Printer at %1$s</string>
+    <string name="find_done">Tap a printer to use it. A test slip prints, so you can see it\'s the right one.</string>
+    <string name="btn_use_printer">Use</string>
+    <string name="find_again">Look again</string>
+    <string name="printer_set">Printer set to %1$s. Printing a test slip…</string>
+    <string name="cart_cleared">Order cleared</string>
+    <string name="line_removed">%1$s removed</string>
+    <string name="btn_undo">Undo</string>
+    <string name="cart_more">More</string>
+    <string name="cart_more_day">Bill for another day</string>
+    <string name="tile_free_mark">○ Free</string>
+    <string name="pair_err_unknown">That code isn\'t right. Check the 8 letters and numbers, or ask the owner for a new code (portal → Devices → Add a device).</string>
+    <string name="pair_err_used">This code has already been used on another device. Ask the owner for a new one.</string>
+    <string name="pair_err_gone">This code was cancelled or has run out. Ask the owner for a new one.</string>
+    <string name="pair_err_full">The shop has no free device slot. The owner can remove an old device in the portal, or ask Parchi for more.</string>
+    <string name="pair_err_expired">The shop\'s licence has run out. Ask Parchi to renew it. This device keeps billing on its own meanwhile.</string>
+    <string name="pair_err_closed">This shop\'s Parchi account is closed.</string>
+    <string name="pair_err_slow">Too many tries. Wait a minute, then try again.</string>
+    <string name="pair_err_offline">Can\'t reach Parchi Cloud. Check this phone\'s internet, then try again.</string>
     <!-- UI pass (Parchi Cloud's look) -->
     <string name="dot_offline">● Offline</string>
     <string name="dot_offline_waiting">● Offline · %1$d waiting</string>
@@ -432,8 +459,8 @@
     <string name="cart_empty_title">Order</string>
     <string name="cart_empty_hint">Tap an item to start an order.</string>
     <string name="just_now">just now</string>
-    <string name="rounds_show">Rounds sent · %1$d  ▾</string>
-    <string name="rounds_hide">Rounds sent · %1$d  ▴</string>
+    <string name="rounds_show">Sent to kitchen · %1$d  ▾</string>
+    <string name="rounds_hide">Sent to kitchen · %1$d  ▴</string>
     <string name="rounds_takeback_hint">Tap an item to take it back from the kitchen.</string>
     <string name="items_sold">Items sold</string>
     <string name="phone_you">this device</string>

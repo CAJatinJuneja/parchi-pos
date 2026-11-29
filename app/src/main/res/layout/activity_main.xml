@@ -13,6 +13,7 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -104,6 +105,18 @@
             android:contentDescription="@string/title_settings"
             android:drawableStart="@drawable/ic_nav_settings" />
     </LinearLayout>
+
+    <!-- On a phone the header's actions move here, each an icon with its word under it (MainActivity.renderNav). -->
+    <LinearLayout
+        android:id="@+id/navRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/side_padding"
+        android:paddingEnd="@dimen/side_padding"
+        android:paddingBottom="8dp"
+        android:tag="sidePad"
+        android:visibility="gone" />
 
     <!-- Table mode: which table this round is for, back to the tables, and its order so far. -->
     <LinearLayout
@@ -321,6 +334,20 @@
                 android:textAllCaps="true"
                 android:textColor="@color/ink_soft"
                 android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Rare actions (a bill for another day) wait behind More, away from the everyday ones. -->
+            <TextView
+                android:id="@+id/btnCartMore"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/row_bg_plain"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="@string/cart_more"
+                android:textColor="@color/ink_soft"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView

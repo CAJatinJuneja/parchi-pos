@@ -409,6 +409,17 @@ class SalesActivity : ParchiActivity() {
             typeface = Fonts.display(this@SalesActivity)
         }
         box.addView(amount)
+        // The usual amounts, one tap each.
+        val quick = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf(50, 100, 200, 500).forEachIndexed { i, v ->
+            quick.addView(TextView(this).apply {
+                text = "₹$v"; textSize = 15f; gravity = Gravity.CENTER
+                setTextColor(getColor(R.color.ink))
+                setBackgroundResource(R.drawable.chip)
+                setOnClickListener { amount.setText(v.toString()); amount.setSelection(amount.text.length) }
+            }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { if (i > 0) marginStart = dp(6) })
+        }
+        box.addView(quick)
         box.addView(TextView(this, null, 0, R.style.GridHeading).apply { text = getString(R.string.expense_paid_from) })
         val fromHint = text(getString(R.string.expense_hint_cash), 13f, colour = R.color.ink_faint)
         val froms = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
