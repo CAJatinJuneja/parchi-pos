@@ -102,7 +102,15 @@ data class Sale(
     /** A Swiggy or Zomato order (plan §17): paid to the platform (payment ONLINE), its order number if typed. */
     val channel: String? = null,
     val channelOrderId: String? = null,
+    /**
+     * DINE_IN, TAKEAWAY or DELIVERY ([OrderType]): how the food leaves the
+     * kitchen, so the BOM in IceCreamOS / Parchi Cloud adds packing for
+     * takeaway and delivery. Null on bills from before it was recorded; see [type].
+     */
+    val orderType: String? = null,
 ) {
+    /** [orderType], or what an older bill must have been: a table bill was eaten in, a platform's order delivered. */
+    val type: String? get() = orderType ?: OrderType.implied(this)
     /** Paid to a platform, not at the counter: in the day's sales, in no drawer. */
     val online: Boolean get() = payment == ONLINE
     /** What the slip and the screen call it: "A12", or "12" without a letter. */
@@ -186,6 +194,9 @@ object Sales {
         val name = customer.trim().ifBlank { it.customer }
         it.copy(payment = payment, customer = name, customerId = if (payment == CREDIT) Customers.ensure(c, name) else null, settledAt = Cloud.now(c))
     }
+
+    /** Dine-in rung up as takeaway, or the other way round: the packing in the BOM follows. */
+    fun setOrderType(c: Context, uid: String, type: String) = edit(c, uid, "content", null) { it.copy(orderType = type) }
 
     /** Takes the service charge off a table bill (the guest's choice), or puts it back, before it is settled. */
     fun setServiceCharge(c: Context, uid: String, pct: Double) = edit(c, uid, "content", null) { it.copy(serviceChargePct = pct) }
@@ -293,7 +304,7 @@ object Sales {
     fun toCsv(sales: List<Sale>): String {
         val date = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val time = SimpleDateFormat("HH:mm", Locale.US)
-        val sb = StringBuilder("date,time,token,bill_id,phone,customer,payment,status,void_reason,item,note,qty,rate,amount,bill_discount,discount_reason,bill_total\n")
+        val sb = StringBuilder("date,time,token,bill_id,phone,customer,payment,status,void_reason,item,note,qty,rate,amount,bill_discount,discount_reason,bill_total,order_type\n")
         for (s in sales) {
             val d = Date(s.time)
             for (l in s.lines) {
@@ -301,7 +312,7 @@ object Sales {
                     date.format(d), time.format(d), s.label, s.id, s.phone.ifEmpty { "this phone" }, s.customer, s.payment,
                     if (s.voided) "VOID" else "OK", s.voidReason,
                     l.name, l.note, l.qty.toString(), money(l.price), money(l.amount),
-                    money(s.discount), s.discountReason, money(s.total),
+                    money(s.discount), s.discountReason, money(s.total), s.type ?: "",
                 ).joinToString(",") { csvCell(it) }).append('\n')
             }
         }

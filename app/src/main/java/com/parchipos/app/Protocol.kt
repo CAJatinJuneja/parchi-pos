@@ -35,6 +35,11 @@ object Protocol {
             "void" to listOf("voided", "voidReason"),
             "content" to listOf("time", "day", "deviceId", "customerId", "customer", "amount", "discount", "mode", "note"),
         ),
+        // Food or stock thrown away: like an expense, voided with a reason, never edited. The BOM costs it.
+        "wastage" to linkedMapOf(
+            "void" to listOf("voided", "voidReason"),
+            "content" to listOf("time", "day", "deviceId", "origin", "item", "itemId", "variant", "material", "qty", "unit", "reason", "note"),
+        ),
         // Money paid out for the day: voided on one device while another has it, like a dues payment.
         "expense" to linkedMapOf(
             "void" to listOf("voided", "voidReason"),

@@ -106,7 +106,7 @@ object CloudSetup {
             Store.putReceiptRecord(c, r.uid, Receipts.toData(r.copy(customerId = cid, deviceId = me.deviceId), raw.data), raw.updatedAt, raw.fieldTimes, 0, dirty = true, src = Src.OWN)
         }
         // Expenses recorded before connecting are this device's: stamped with its id, they go up like its bills.
-        for (r in Store.records(c, "expense")) {
+        for (r in Store.records(c, "expense") + Store.records(c, Wastage.KIND)) {
             if (!r.data.isNull("deviceId") && r.data.optString("deviceId").isNotEmpty()) continue
             Store.saveRecord(c, r.copy(data = JSONObject(r.data.toString()).put("deviceId", me.deviceId).put("origin", me.name), outletId = me.outletId, dirty = true))
         }
@@ -153,19 +153,21 @@ object CloudSetup {
         db.delete("receipts", "src = ?", arrayOf(Src.CLOUD))
         db.execSQL("UPDATE bills SET seq = 0, dirty = 0, sync_error = NULL")
         db.execSQL("UPDATE receipts SET seq = 0, dirty = 0, sync_error = NULL")
-        db.delete("records", "kind NOT IN ('category','menuItem','expense') OR deleted = 1", null)
-        // Expenses: this device's own stay, as its own again (no device id until it connects); the account's others go.
-        val drop = ArrayList<String>()
-        val keep = ArrayList<Pair<String, JSONObject>>()
-        db.rawQuery("SELECT id, data FROM records WHERE kind = 'expense'", null).use { cur ->
-            while (cur.moveToNext()) {
-                val d = JSONObject(cur.getString(1))
-                val dev = if (d.isNull("deviceId")) null else d.optString("deviceId").ifEmpty { null }
-                if (dev == null || dev == keepExpensesOf) keep += cur.getString(0) to d.put("deviceId", JSONObject.NULL) else drop += cur.getString(0)
+        db.delete("records", "kind NOT IN ('category','menuItem','expense','wastage') OR deleted = 1", null)
+        // Expenses and wastage: this device's own stay, as its own again (no device id until it connects); the account's others go.
+        for (kind in listOf("expense", Wastage.KIND)) {
+            val drop = ArrayList<String>()
+            val keep = ArrayList<Pair<String, JSONObject>>()
+            db.rawQuery("SELECT id, data FROM records WHERE kind = ?", arrayOf(kind)).use { cur ->
+                while (cur.moveToNext()) {
+                    val d = JSONObject(cur.getString(1))
+                    val dev = if (d.isNull("deviceId")) null else d.optString("deviceId").ifEmpty { null }
+                    if (dev == null || dev == keepExpensesOf) keep += cur.getString(0) to d.put("deviceId", JSONObject.NULL) else drop += cur.getString(0)
+                }
             }
+            drop.forEach { db.delete("records", "kind = ? AND id = ?", arrayOf(kind, it)) }
+            keep.forEach { (id, d) -> db.update("records", android.content.ContentValues().apply { put("data", d.toString()); putNull("outlet_id") }, "kind = ? AND id = ?", arrayOf(kind, id)) }
         }
-        drop.forEach { db.delete("records", "kind = 'expense' AND id = ?", arrayOf(it)) }
-        keep.forEach { (id, d) -> db.update("records", android.content.ContentValues().apply { put("data", d.toString()); putNull("outlet_id") }, "kind = 'expense' AND id = ?", arrayOf(id)) }
         db.execSQL("UPDATE records SET seq = 0, dirty = 0, by_user = NULL, proof = NULL, sync_error = NULL")
     }
 

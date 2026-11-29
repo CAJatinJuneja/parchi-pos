@@ -19,10 +19,30 @@ object Summary {
             .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
 
     /**
+     * Sales of bills that stand, by how the food left: dine-in, takeaway,
+     * delivery, then bills from before order types (null). Empty kinds are left out.
+     */
+    fun byType(sales: List<Sale>): List<Triple<String?, Int, Double>> {
+        val live = sales.filterNot { it.voided }
+        return (OrderType.ALL + listOf<String?>(null)).mapNotNull { t ->
+            val l = live.filter { it.type == t }
+            if (l.isEmpty()) null else Triple(t, l.size, l.sumOf { it.total })
+        }
+    }
+
+    /** "Dine-in", "Takeaway" … in plain English for the shared text. */
+    fun typeName(t: String?): String = when (t) {
+        OrderType.DINE_IN -> "Dine-in"
+        OrderType.TAKEAWAY -> "Takeaway"
+        OrderType.DELIVERY -> "Delivery"
+        else -> "Type not set"
+    }
+
+    /**
      * [sales] are the day's bills, voided ones included; [receipts] may be all
      * of them, and only those on [dayMillis]'s date are counted.
      */
-    fun text(shopName: String, dayMillis: Long, sales: List<Sale>, receipts: List<Receipt>, expenses: List<Expenses.Expense> = emptyList()): String {
+    fun text(shopName: String, dayMillis: Long, sales: List<Sale>, receipts: List<Receipt>, expenses: List<Expenses.Expense> = emptyList(), wastage: List<Wastage.Entry> = emptyList()): String {
         val dayKey = key(dayMillis)
         val mine = sales.filter { it.day == dayKey }
         val live = mine.filterNot { it.voided }
@@ -33,6 +53,8 @@ object Summary {
             append("Total: ${rs(live.sumOf { it.total })} (${bills(live.size)})\n")
             append("Cash: ${rs(live.filter { it.payment == "CASH" }.sumOf { it.total })}\n")
             append("UPI: ${rs(live.filter { it.payment == "UPI" }.sumOf { it.total })}\n")
+            val types = byType(live)
+            if (types.isNotEmpty()) append(types.joinToString(" · ") { (t, n, amt) -> "${typeName(t)} ${rs(amt)} ($n)" } + "\n")
             // Table bills printed and not paid yet: in the total, in no payment.
             val unsettled = live.filter { it.unsettled }
             if (unsettled.isNotEmpty()) append("Not settled yet: ${rs(unsettled.sumOf { it.total })} (${bills(unsettled.size)})\n")
@@ -62,6 +84,12 @@ object Summary {
             if (live.isNotEmpty()) {
                 append("\nItems sold:\n")
                 itemTotals(live).forEach { (name, qty) -> append("$qty × $name\n") }
+            }
+            // What was thrown away and why: quantities only, the BOM puts the rupees on it.
+            val wasted = wastage.filter { it.day == dayKey && !it.voided }.sortedBy { it.time }
+            if (wasted.isNotEmpty()) {
+                append("\nWastage:\n")
+                wasted.forEach { w -> append("${w.qtyText} ${w.name} — ${Wastage.reasonName(w.reason)}" + (if (w.note.isNotBlank()) " (${w.note})" else "") + "\n") }
             }
             // Listed apart and left out of every figure above, so the owner sees what was cancelled and why.
             if (voided.isNotEmpty()) {

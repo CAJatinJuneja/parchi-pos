@@ -145,6 +145,7 @@ object Sync {
             discount = o.optDouble("discount", 0.0).takeUnless { it.isNaN() } ?: 0.0,
             discountReason = o.optString("discountReason", ""),
             voidReason = o.optString("voidReason", ""),
+            orderType = o.optString("orderType", "").takeIf { it in OrderType.ALL },
         )
     }
 
@@ -204,6 +205,8 @@ object Sync {
         .put("discount", s.discount)
         .put("discountReason", s.discountReason)
         .put("total", s.total)
+        // DINE_IN / TAKEAWAY / DELIVERY, for the BOM's packing materials.
+        .put("orderType", s.type ?: JSONObject.NULL)
         .put("lines", JSONArray().apply {
             s.lines.forEach { put(JSONObject().put("name", it.name).put("price", it.price).put("qty", it.qty).put("note", it.note)) }
         })

@@ -162,6 +162,48 @@ What the shop pays out for the day's running: milk, gas, ice, a repair.
   page see them. A device that isn't connected keeps its own and uploads
   them when it connects; disconnecting keeps this device's own.
 
+## Dine-in, takeaway and delivery
+
+Every bill says how the food left the kitchen, so the BOM in IceCreamOS /
+Parchi Cloud can add packing (boxes, bags, cutlery) to takeaway and delivery
+orders and leave it off dine-in, and profit can be read by order type.
+
+- **Counter bills:** pick **Dine-in** or **Takeaway** above the payment
+  buttons. Each new order starts as the outlet's usual one, set in
+  **Settings → Counter bills start as**.
+- **Table bills** are always dine-in; **Swiggy and Zomato** orders always
+  delivery.
+- The **kitchen parchi** prints **TAKEAWAY - PACK** or **DINE IN** under the
+  token, and the bill prints Dine In or Takeaway.
+- **Sales** shows the day split by type, for example *Dine-in ₹2,450 (12) ·
+  Takeaway ₹1,180 (9) · Delivery ₹860 (4)*. The shared summary and the CSV
+  (`order_type`) carry it too.
+- **Wrong type?** Tap the counter bill in Sales and pick **Change dine-in /
+  takeaway**.
+- Bills from before this have no type, except table bills (dine-in) and
+  platform orders (delivery); they show as *Type not set*.
+- Each bill is sent with `orderType` set to `DINE_IN`, `TAKEAWAY` or
+  `DELIVERY`, to Parchi Cloud and to IceCreamOS.
+
+## Wastage
+
+Food or stock thrown away: spoiled, burnt, dropped or sent back.
+
+- **Sales → + Record wastage:** what it was (pick a dish from the menu, or
+  type a raw material such as *Milk*), how much (pcs or plate for a dish;
+  kg, g, ltr, ml or pcs for a material), why (*Expired / spoiled*,
+  *Burnt / cooking error*, *Dropped / damaged*, *Returned by customer*,
+  *Other*), and an optional note. It goes on the day Sales is showing.
+- **No rupees on the phone:** the BOM costs each entry from its recipe, takes
+  it out of stock and shows it as a loss against profit.
+- **A mistake:** tap the entry and **Void entry**, with a reason. Like
+  expenses, entries are never edited, and the same till rules decide who may
+  record (*Record an expense*) and void (*Void an expense*).
+- The **shared summary** lists the day's wastage.
+- Each entry syncs as a `wastage` record (item, itemId, variant, material,
+  qty, unit, reason, note), voided like an expense. A device that isn't
+  connected keeps its own and uploads them when it connects.
+
 ## Dues (credit accounts)
 
 - **Dues** at the top of the till lists every credit customer and what they

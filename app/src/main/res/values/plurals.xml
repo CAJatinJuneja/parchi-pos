@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Counts people read: "1 item", "3 items". -->
 <resources>
+    <plurals name="n_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
     <plurals name="cart_title">
         <item quantity="one">Order · %d item</item>
         <item quantity="other">Order · %d items</item>

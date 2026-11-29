@@ -111,6 +111,8 @@ class MainActivity : ParchiActivity() {
     private val cart = LinkedHashMap<String, CartLine>()
     private var category: String? = null
     private var payment = "CASH"
+    /** Dine-in or takeaway for a counter bill; starts at the outlet's usual one (Settings) for each new order. */
+    private var orderType = OrderType.TAKEAWAY
     /** Where this order is from: null for the counter, else a platform (Swiggy, Zomato) whose prices it uses. */
     private var channel: String? = null
     /** Percent off the bill, or null when the discount is a flat amount in [discountFlat]. */
@@ -201,6 +203,9 @@ class MainActivity : ParchiActivity() {
         findViewById<Button>(R.id.btnMenu).setOnClickListener { open(MenuActivity::class.java) }
         findViewById<Button>(R.id.btnAddItems).setOnClickListener { open(MenuActivity::class.java) }
         findViewById<Button>(R.id.btnSettings).setOnClickListener { open(SettingsActivity::class.java) }
+        orderType = OrderType.counterDefault(this)
+        findViewById<Button>(R.id.typeDineIn).setOnClickListener { orderType = OrderType.DINE_IN; renderPayment() }
+        findViewById<Button>(R.id.typeTakeaway).setOnClickListener { orderType = OrderType.TAKEAWAY; renderPayment() }
         payCash.setOnClickListener { payment = "CASH"; renderPayment() }
         payUpi.setOnClickListener { payment = "UPI"; renderPayment() }
         payCredit.setOnClickListener {
@@ -845,6 +850,14 @@ class MainActivity : ParchiActivity() {
         // A platform's order: the platform is paid, so no Cash/UPI/Credit; the box takes its order number.
         val ch = channel
         (payCash.parent as View).visibility = if (ch != null || inTable || cart.isEmpty()) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.orderTypeRow).visibility = if (ch != null || inTable || cart.isEmpty()) View.GONE else View.VISIBLE
+        listOf(R.id.typeDineIn to OrderType.DINE_IN, R.id.typeTakeaway to OrderType.TAKEAWAY).forEach { (id, type) ->
+            val b = findViewById<Button>(id)
+            val on = orderType == type
+            b.text = (if (on) "✓ " else "") + OrderType.label(this, type)
+            b.setBackgroundResource(if (on) R.drawable.btn_primary else R.drawable.btn_secondary)
+            b.setTextColor(getColor(if (on) R.color.on_accent else R.color.ink))
+        }
         findViewById<View>(R.id.btnSave).visibility = if (ch != null || inTable || cart.isEmpty()) View.GONE else View.VISIBLE
         if (ch != null) {
             customer.hint = getString(R.string.channel_order_hint, Channels.label(this, ch))
@@ -1081,6 +1094,7 @@ class MainActivity : ParchiActivity() {
         customer.setText("")
         search.setText("")
         payment = "CASH"
+        orderType = OrderType.counterDefault(this)
         if (channel != null) { channel = null; renderSource(); reloadCustomers() }
         renderPayment()
         renderGrid()
@@ -1157,6 +1171,7 @@ class MainActivity : ParchiActivity() {
             customer = if (ch != null) "" else name,
             discount = discountAmount(cart.values.sumOf { it.price * it.qty }),
             discountReason = discountReason,
+            orderType = if (ch != null) OrderType.DELIVERY else orderType,
         )
         try {
             Sales.record(this, sale)

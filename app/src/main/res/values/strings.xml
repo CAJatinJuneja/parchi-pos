@@ -526,4 +526,40 @@
     <string name="jump_cloud">Parchi Cloud</string>
     <string name="jump_sync">IceCreamOS</string>
     <string name="jump_log">Print log</string>
+
+    <!-- Order type: dine-in or takeaway, so the BOM adds packing for takeaway and delivery -->
+    <string name="order_dine_in">Dine-in</string>
+    <string name="order_takeaway">Takeaway</string>
+    <string name="order_delivery">Delivery</string>
+    <string name="order_unknown">Type not set</string>
+    <string name="change_order_type">Change dine-in / takeaway (now %1$s)</string>
+    <string name="order_type_title">Token %1$s is</string>
+    <string name="order_type_changed">Token %1$s is now %2$s</string>
+    <string name="counter_default_type">Counter bills start as</string>
+    <string name="counter_default_type_hint">The cashier can switch each order between Dine-in and Takeaway. Table bills are always dine-in, Swiggy and Zomato orders delivery.</string>
+
+    <!-- Wastage -->
+    <string name="section_wastage">WASTAGE</string>
+    <string name="btn_add_wastage">+ Record wastage</string>
+    <string name="wastage_none">Nothing thrown away on this day. Record spoiled, burnt or damaged food and stock here; IceCreamOS costs it from the BOM.</string>
+    <string name="wastage_title">Record wastage</string>
+    <string name="wastage_what">What was thrown away</string>
+    <string name="wastage_what_hint">A dish from the menu, or a material like Milk</string>
+    <string name="wastage_menu_item">Dish from the menu</string>
+    <string name="wastage_material">Raw material (not on the menu)</string>
+    <string name="wastage_is_material">Raw material</string>
+    <string name="wastage_qty">How much</string>
+    <string name="wastage_reason">Why</string>
+    <string name="waste_expired">Expired / spoiled</string>
+    <string name="waste_cooking">Burnt / cooking error</string>
+    <string name="waste_damaged">Dropped / damaged</string>
+    <string name="waste_returned">Returned by customer</string>
+    <string name="waste_other">Other</string>
+    <string name="btn_record_wastage">Record</string>
+    <string name="wastage_needs_what">Say what was thrown away</string>
+    <string name="wastage_needs_qty">Enter how much</string>
+    <string name="wastage_recorded">Wastage recorded: %1$s</string>
+    <string name="btn_void_wastage">Void entry</string>
+    <string name="wastage_void_prompt">Void this wastage entry? It stays listed, struck through. Why?</string>
+    <string name="wastage_voided">Wastage entry voided</string>
 </resources>
