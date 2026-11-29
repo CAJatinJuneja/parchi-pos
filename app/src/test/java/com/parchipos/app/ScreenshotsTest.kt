@@ -101,7 +101,8 @@ class ScreenshotsTest {
                 for (i in 0 until recs.length()) recs.getJSONObject(i).let { if (!it.optBoolean("deleted")) apply(kind, it.getString("id"), it.optString("outletId").takeIf { o -> o.isNotEmpty() && o != "null" }?.let { me.outletId }, it.getJSONObject("data")) }
             }
             val outlet = (0 until shop.getJSONArray("outlet").length()).map { shop.getJSONArray("outlet").getJSONObject(it) }.first { it.getJSONObject("data").optString("name") == "Main" }
-            apply("outlet", me.outletId, me.outletId, outlet.getJSONObject("data").put("serviceCharge", JSONObject().put("pct", 5).put("label", "Service charge")))
+            apply("outlet", me.outletId, me.outletId, outlet.getJSONObject("data").put("serviceCharge", JSONObject().put("pct", 5).put("label", "Service charge"))
+                .put("channels", JSONArray().put("SWIGGY").put("ZOMATO")))
             val menu = shop.getJSONArray("menuItem")
             for (i in 0 until menu.length()) {
                 val m = menu.getJSONObject(i)

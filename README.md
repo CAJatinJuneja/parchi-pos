@@ -117,6 +117,28 @@ and has nothing listening on a port.
   stays listed, struck through, with its reason, and is left out of the
   totals.
 
+## Swiggy and Zomato orders
+
+For an outlet that takes orders on the platforms, so the stock and the
+kitchen count them too.
+
+- **Turning it on:** on Parchi Cloud, the owner picks the platforms in the
+  portal (Bill header → Takes orders on). A device of its own: Settings →
+  *Take Swiggy orders* / *Take Zomato orders*.
+- **On the till:** a row above the categories: **Counter · Swiggy · Zomato**.
+  Pick the platform before or after adding items.
+  - Prices: each item and size can have its own platform price, set in the
+    portal's Menu. Items without one use the menu price. Lines already in
+    the order take the new prices when you switch.
+  - The box under the order takes the platform's order number (optional).
+  - **Send to kitchen** saves the order and prints the kitchen parchi only,
+    with SWIGGY or ZOMATO and the order number on top. The platform gives
+    the customer its own invoice, so the order takes no shop invoice number.
+  - The till goes back to Counter for the next customer.
+- **The day's figures:** platform orders count in sales and items sold, show
+  as an *Online* tile and line in Sales and the share summary, and stay out
+  of the cash in hand.
+
 ## Expenses
 
 What the shop pays out for the day's running: milk, gas, ice, a repair.

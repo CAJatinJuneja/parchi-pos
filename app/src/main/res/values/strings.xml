@@ -444,6 +444,19 @@
     <string name="cart_more">More</string>
     <string name="cart_more_day">Bill for another day</string>
     <string name="tile_free_mark">○ Free</string>
+    <!-- Swiggy / Zomato orders (plan §17) -->
+    <string name="channel_counter">Counter</string>
+    <string name="channel_swiggy">Swiggy</string>
+    <string name="channel_zomato">Zomato</string>
+    <string name="channel_other">Other online</string>
+    <string name="channel_order_hint">%1$s order no. (optional)</string>
+    <string name="btn_send_channel">Send to kitchen · %1$s · %2$d · %3$s</string>
+    <string name="channel_sent">%1$s order · token %2$s · %3$s · to the kitchen</string>
+    <string name="channel_prices_now">Prices changed to %1$s\'s</string>
+    <string name="pay_tile_online">Online</string>
+    <string name="day_online">Online: %1$s (paid by the platform)</string>
+    <string name="take_channel">Take %1$s orders</string>
+    <string name="take_channel_hint">Shows a %1$s button on the till. The kitchen parchi prints, not the bill, and the sale stays out of the cash in hand.</string>
     <string name="pair_err_unknown">That code isn\'t right. Check the 8 letters and numbers, or ask the owner for a new code (portal → Devices → Add a device).</string>
     <string name="pair_err_used">This code has already been used on another device. Ask the owner for a new one.</string>
     <string name="pair_err_gone">This code was cancelled or has run out. Ask the owner for a new one.</string>

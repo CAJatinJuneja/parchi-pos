@@ -113,6 +113,8 @@ class SalesActivity : ParchiActivity() {
         val cash = live.filter { it.payment == "CASH" }.sumOf { it.total }
         val upi = live.filter { it.payment == "UPI" }.sumOf { it.total }
         val credit = live.filter { it.onCredit }.sumOf { it.total }
+        // Swiggy and Zomato orders: sales, but the platform has the money.
+        val online = live.filter { it.online }
         val discount = live.sumOf { it.discount }
         val voided = sales.size - live.size
         // Dues collected today are money in the drawer, though not today's sales.
@@ -129,11 +131,13 @@ class SalesActivity : ParchiActivity() {
         renderPayTiles(listOf(
             getString(R.string.pay_cash) to cash, getString(R.string.pay_upi) to upi,
         ) + (if (credit > 0) listOf(getString(R.string.pay_credit) to credit) else emptyList())
+          + (if (online.isNotEmpty()) listOf(getString(R.string.pay_tile_online) to online.sumOf { it.total }) else emptyList())
           + (if (unsettled.isNotEmpty()) listOf(getString(R.string.pay_tile_unsettled) to unsettled.sumOf { it.total }) else emptyList()))
         daySplit.text = listOfNotNull(
             resources.getQuantityString(R.plurals.n_bills, live.size, live.size) + if (voided > 0) "  ·  " + getString(R.string.day_voided, voided) else "",
             if (cash > 0 || collected.isNotEmpty() || spent.cash > 0) getString(R.string.day_cash_in_hand, MainActivity.rs(cashInHand)) else null,
             if (spent.count > 0) getString(R.string.day_after_expenses, MainActivity.rs(spent.all), MainActivity.rs(live.sumOf { it.total } - spent.all)) else null,
+            if (online.isNotEmpty()) getString(R.string.day_online, online.groupBy { it.channel }.entries.joinToString(" · ") { (ch, l) -> Channels.label(this, ch) + " " + MainActivity.rs(l.sumOf { it.total }) }) else null,
             live.sumOf { it.serviceCharge }.takeIf { it > 0 }?.let { getString(R.string.day_service_charge, MainActivity.rs(it)) },
             discount.takeIf { it > 0 }?.let { getString(R.string.day_discount, MainActivity.rs(it)) },
             if (collected.isNotEmpty()) getString(R.string.day_collected,
@@ -547,6 +551,7 @@ class SalesActivity : ParchiActivity() {
         val (label, fg, bg) = when {
             s.unsettled -> Triple(getString(R.string.not_settled), R.color.danger, R.color.danger_soft)
             s.onCredit -> Triple(getString(R.string.pay_credit), R.color.warn, R.color.warn_soft)
+            s.online -> Triple(Channels.label(this, s.channel), R.color.ok, R.color.ok_soft)
             s.payment == "UPI" -> Triple(getString(R.string.pay_upi), R.color.accent, R.color.accent_soft)
             else -> Triple(getString(R.string.pay_cash), R.color.ok, R.color.ok_soft)
         }

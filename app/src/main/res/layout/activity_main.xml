@@ -208,6 +208,19 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Where the order is from: the counter, or a platform the outlet takes (plan §17). Gone when there are none. -->
+    <LinearLayout
+        android:id="@+id/sourceRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/side_padding"
+        android:paddingEnd="@dimen/side_padding"
+        android:paddingBottom="8dp"
+        android:tag="sidePad"
+        android:visibility="gone" />
+
     <HorizontalScrollView
         android:id="@+id/categoryScroll"
         android:layout_width="match_parent"

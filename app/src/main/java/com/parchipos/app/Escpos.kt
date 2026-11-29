@@ -127,6 +127,7 @@ object Escpos {
         val paid = when {
             sale.unsettled -> "To pay: Rs." + Sales.money(sale.total)
             sale.onCredit -> "On credit - to pay"
+            sale.online -> "Paid on " + channelName(sale.channel) + (sale.channelOrderId?.let { " #$it" } ?: "")
             else -> "Paid: ${sale.payment}"
         }
         b.line(row2(paid, if (shop.gstin.isNotBlank()) "Incl. of GST" else "", w))
@@ -145,11 +146,18 @@ object Escpos {
      * are read at arm's length over a hot counter. The token is what ties
      * this slip to the customer holding the bill.
      */
+    /** ASCII on the slip: printers only have the basic set. */
+    private fun channelName(ch: String?) = when (ch) { "SWIGGY" -> "SWIGGY"; "ZOMATO" -> "ZOMATO"; else -> "ONLINE" }
+
     fun parchi(shop: Prefs.Shop, sale: Sale): ByteArray {
         val w = cols(shop)
         val big = shop.width
         val b = start(shop)
 
+        // A platform's order says so first, large, with its order number: it goes in a bag, not to a table.
+        sale.channel?.let { ch ->
+            b.center().bold(true).size(0x11).line(channelName(ch) + (sale.channelOrderId?.let { " #$it" } ?: "")).size(0)
+        }
         b.center().bold(true).size(0x11).line("TOKEN ${sale.label}").size(0)
         b.line("KITCHEN  " + time(sale.time) + if (sale.customer.isNotBlank()) "  ${sale.customer}" else "").bold(false)
         b.left().line("-".repeat(w))

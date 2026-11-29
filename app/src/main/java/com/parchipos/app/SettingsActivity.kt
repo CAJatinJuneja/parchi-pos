@@ -124,6 +124,30 @@ class SettingsActivity : ParchiActivity() {
             isChecked = Feedback.soundOn(this@SettingsActivity)
             setOnCheckedChangeListener { _, on -> Feedback.setSound(this@SettingsActivity, on) }
         }
+        // Swiggy and Zomato orders: an outlet on Parchi Cloud sets them in the portal; a device of its own, here.
+        if (!Cloud.connected(this)) {
+            val card = findViewById<LinearLayout>(R.id.tillCard)
+            for (ch in listOf(Channels.SWIGGY, Channels.ZOMATO)) {
+                val name = Channels.label(this, ch)
+                card.addView(CheckBox(this).apply {
+                    text = getString(R.string.take_channel, name)
+                    textSize = 15f
+                    minHeight = dp(48)
+                    setTextColor(getColor(R.color.ink))
+                    isChecked = ch in Channels.available(this@SettingsActivity)
+                    setOnCheckedChangeListener { _, on ->
+                        val now = Channels.available(this@SettingsActivity)
+                        Channels.setLocal(this@SettingsActivity, if (on) now + ch else now - ch)
+                    }
+                })
+                card.addView(TextView(this).apply {
+                    text = getString(R.string.take_channel_hint, name)
+                    textSize = 13f
+                    setTextColor(getColor(R.color.ink_faint))
+                    setPadding(dp(32), 0, 0, dp(6))
+                })
+            }
+        }
         findViewById<Button>(R.id.btnTestKitchen).setOnClickListener { testPrint(kitchen = true) }
         findViewById<Button>(R.id.btnCopyLog).setOnClickListener {
             try {

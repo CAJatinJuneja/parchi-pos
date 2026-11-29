@@ -40,6 +40,11 @@ object Summary {
             if (serviceCharge > 0) append("Service charge: ${rs(serviceCharge)}\n")
             val credit = live.filter { it.onCredit }.sumOf { it.total }
             if (credit > 0) append("On credit: ${rs(credit)}\n")
+            // Swiggy and Zomato orders: in the total, paid by the platform.
+            val online = live.filter { it.online }
+            if (online.isNotEmpty()) append("Online: " + online.groupBy { it.channel }.entries.joinToString(", ") { (ch, l) ->
+                (when (ch) { "SWIGGY" -> "Swiggy"; "ZOMATO" -> "Zomato"; else -> "Other online" }) + " " + rs(l.sumOf { it.total })
+            } + "\n")
             val discount = live.sumOf { it.discount }
             if (discount > 0) append("Discounts: ${rs(discount)}\n")
             if (collected.isNotEmpty()) {
