@@ -8,7 +8,11 @@ import android.graphics.Paint
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.text.InputType
+import android.widget.AutoCompleteTextView
 import android.widget.Button
+import android.widget.EditText
+import android.widget.ScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -31,6 +35,8 @@ class SalesActivity : ParchiActivity() {
     private lateinit var daySplit: TextView
     private lateinit var dayItems: LinearLayout
     private lateinit var payTiles: LinearLayout
+    private lateinit var expenseList: LinearLayout
+    private lateinit var expensesTotal: TextView
     private lateinit var noBills: TextView
     private lateinit var billList: LinearLayout
 
@@ -48,6 +54,9 @@ class SalesActivity : ParchiActivity() {
         daySplit = findViewById(R.id.daySplit)
         dayItems = findViewById(R.id.dayItems)
         payTiles = findViewById(R.id.payTiles)
+        expenseList = findViewById(R.id.expenseList)
+        expensesTotal = findViewById(R.id.expensesTotal)
+        findViewById<Button>(R.id.btnAddExpense).setOnClickListener { addExpense() }
         noBills = findViewById(R.id.noBills)
         billList = findViewById(R.id.billList)
 
@@ -112,12 +121,19 @@ class SalesActivity : ParchiActivity() {
         // Every phone's bills arrive through IceCreamOS; say how much was this one's.
         val others = live.filterNot { it.mine }
         val unsettled = live.filter { it.unsettled }
+        // Expenses (plan §16): cash ones come out of the drawer.
+        val expenses = Expenses.forDay(this, dayKey)
+        val spent = Expenses.totals(expenses)
+        val cashInHand = cash + collected.filter { it.mode == "CASH" }.sumOf { it.amount } - spent.cash
+        renderExpenses(expenses, spent)
         renderPayTiles(listOf(
             getString(R.string.pay_cash) to cash, getString(R.string.pay_upi) to upi,
         ) + (if (credit > 0) listOf(getString(R.string.pay_credit) to credit) else emptyList())
           + (if (unsettled.isNotEmpty()) listOf(getString(R.string.pay_tile_unsettled) to unsettled.sumOf { it.total }) else emptyList()))
         daySplit.text = listOfNotNull(
             resources.getQuantityString(R.plurals.n_bills, live.size, live.size) + if (voided > 0) "  ·  " + getString(R.string.day_voided, voided) else "",
+            if (cash > 0 || collected.isNotEmpty() || spent.cash > 0) getString(R.string.day_cash_in_hand, MainActivity.rs(cashInHand)) else null,
+            if (spent.count > 0) getString(R.string.day_after_expenses, MainActivity.rs(spent.all), MainActivity.rs(live.sumOf { it.total } - spent.all)) else null,
             live.sumOf { it.serviceCharge }.takeIf { it > 0 }?.let { getString(R.string.day_service_charge, MainActivity.rs(it)) },
             discount.takeIf { it > 0 }?.let { getString(R.string.day_discount, MainActivity.rs(it)) },
             if (collected.isNotEmpty()) getString(R.string.day_collected,
@@ -281,7 +297,7 @@ class SalesActivity : ParchiActivity() {
         // Read again rather than trusting the list on screen, so a void made a
         // moment ago (here or synced from another phone) is always reflected.
         val dayKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(day.time)
-        val text = Summary.text(shopName, day.timeInMillis, Sales.forDay(this, dayKey), Ledger.receipts(this))
+        val text = Summary.text(shopName, day.timeInMillis, Sales.forDay(this, dayKey), Ledger.receipts(this), Expenses.forDay(this, dayKey))
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         startActivity(Intent.createChooser(send, getString(R.string.btn_share_summary)))
     }
@@ -331,6 +347,156 @@ class SalesActivity : ParchiActivity() {
         maxLines = 2
         setTextColor(getColor(colour))
         if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+    }
+
+    // ── Expenses ──────────────────────────────────────────────────────
+
+    private fun renderExpenses(list: List<Expenses.Expense>, spent: Expenses.Totals) {
+        expenseList.removeAllViews()
+        expensesTotal.text = if (spent.count > 0) MainActivity.rs(spent.all) else ""
+        if (list.isEmpty()) {
+            expenseList.addView(text(getString(R.string.expense_none), 14f, colour = R.color.ink_faint).apply { maxLines = 3 })
+            return
+        }
+        for (e in list) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(48)
+                setBackgroundResource(R.drawable.row_bg)
+                setOnClickListener { expenseActions(e) }
+            }
+            val label = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            label.addView(text(e.category, 15f, bold = true))
+            label.addView(text(listOf(SimpleDateFormat("HH:mm", Locale.US).format(Date(e.time)), e.note, e.origin.takeIf { !Expenses.mine(this, e) } ?: "",
+                if (e.voided) getString(R.string.expense_voided_because, e.voidReason) else "").filter { it.isNotBlank() }.joinToString("  ·  "), 13f, colour = R.color.ink_soft))
+            row.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(expensePill(e.paidFrom), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8); marginEnd = dp(10) })
+            row.addView(text("−" + MainActivity.rs(e.amount), 16f, bold = true))
+            if (e.voided) for (i in 0 until row.childCount) (row.getChildAt(i) as? TextView)?.apply {
+                paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG; setTextColor(getColor(R.color.ink_faint)); background = null
+            }
+            expenseList.addView(row)
+        }
+    }
+
+    private fun expensePill(from: String): TextView {
+        val (label, fg, bg) = when (from) {
+            Expenses.UPI -> Triple(getString(R.string.expense_upi), R.color.accent, R.color.accent_soft)
+            Expenses.OWNER -> Triple(getString(R.string.expense_owner), R.color.warn, R.color.warn_soft)
+            else -> Triple(getString(R.string.expense_cash), R.color.ink_soft, R.color.bg_2)
+        }
+        return TextView(this).apply {
+            text = label
+            textSize = 11f
+            setTypeface(Fonts.sans(this@SalesActivity), android.graphics.Typeface.BOLD)
+            setTextColor(getColor(fg))
+            setPadding(dp(7), dp(2), dp(7), dp(2))
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(3).toFloat(); setColor(getColor(bg)) }
+        }
+    }
+
+    /** Amount, where the money came from, what it was for: a PIN first if the till rules say so (and for another day). */
+    private fun addExpense() {
+        val dayKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(day.time)
+        var paidFrom = Expenses.CASH
+        val pad = dp(24)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, dp(8), pad, 0) }
+        val amount = EditText(this).apply {
+            hint = getString(R.string.expense_amount)
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            textSize = 22f
+            typeface = Fonts.display(this@SalesActivity)
+        }
+        box.addView(amount)
+        box.addView(TextView(this, null, 0, R.style.GridHeading).apply { text = getString(R.string.expense_paid_from) })
+        val fromHint = text(getString(R.string.expense_hint_cash), 13f, colour = R.color.ink_faint)
+        val froms = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val buttons = listOf(Expenses.CASH to R.string.expense_cash, Expenses.UPI to R.string.expense_upi, Expenses.OWNER to R.string.expense_owner).map { (code, label) ->
+            Button(this).apply { text = getString(label); isAllCaps = false; tag = code }
+        }
+        fun paint() = buttons.forEach { b ->
+            val on = b.tag == paidFrom
+            b.setBackgroundResource(if (on) R.drawable.btn_primary else R.drawable.btn_secondary)
+            b.setTextColor(getColor(if (on) R.color.on_accent else R.color.ink))
+            fromHint.text = getString(when (paidFrom) { Expenses.UPI -> R.string.expense_hint_upi; Expenses.OWNER -> R.string.expense_hint_owner; else -> R.string.expense_hint_cash })
+        }
+        buttons.forEachIndexed { i, b ->
+            b.setOnClickListener { paidFrom = b.tag as String; paint() }
+            froms.addView(b, LinearLayout.LayoutParams(0, dp(44), 1f).apply { if (i > 0) marginStart = dp(8) })
+        }
+        paint()
+        box.addView(froms)
+        box.addView(fromHint)
+        box.addView(TextView(this, null, 0, R.style.GridHeading).apply { text = getString(R.string.expense_category) })
+        val categories = Expenses.categories(this)
+        val category = AutoCompleteTextView(this).apply {
+            hint = getString(R.string.expense_category_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            setSingleLine(true)
+            threshold = 1
+            setAdapter(android.widget.ArrayAdapter(this@SalesActivity, android.R.layout.simple_dropdown_item_1line, categories))
+        }
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        categories.take(8).forEach { c ->
+            chips.addView(TextView(this).apply {
+                text = c; textSize = 13f; gravity = Gravity.CENTER
+                setPadding(dp(10), 0, dp(10), 0)
+                setTextColor(getColor(R.color.ink))
+                setBackgroundResource(R.drawable.chip)
+                setOnClickListener { category.setText(c); category.setSelection(c.length) }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(32)).apply { marginEnd = dp(6) })
+        }
+        box.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) })
+        box.addView(category)
+        val note = EditText(this).apply { hint = getString(R.string.expense_note_hint); setSingleLine(true); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES }
+        box.addView(note)
+        val d = AlertDialog.Builder(this)
+            .setTitle(R.string.expense_title)
+            .setView(ScrollView(this).apply { addView(box) })
+            .setPositiveButton(R.string.btn_record_expense, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        d.setOnShowListener {
+            d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val rupees = amount.text.toString().trim().replace(",", "").toDoubleOrNull()?.let { Math.round(it * 100) / 100.0 }
+                val what = category.text.toString().trim()
+                when {
+                    rupees == null || rupees <= 0 -> amount.error = getString(R.string.expense_needs_amount)
+                    what.isEmpty() -> category.error = getString(R.string.expense_needs_category)
+                    else -> {
+                        d.dismiss()
+                        val record = {
+                            Expenses.add(this, dayKey, rupees, what, paidFrom, note.text.toString())
+                            Sync.kick(this)
+                            toast(getString(R.string.expense_recorded, MainActivity.rs(rupees), what))
+                            load(kick = false)
+                        }
+                        Manager.approve(this, Rules.EXPENSES) { _ -> if (isToday()) record() else Manager.approve(this, Rules.BACK_DATE) { _ -> record() } }
+                    }
+                }
+            }
+        }
+        d.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        d.show()
+        amount.requestFocus()
+    }
+
+    private fun expenseActions(e: Expenses.Expense) {
+        val detail = listOf(MainActivity.rs(e.amount) + "  ·  " + getString(when (e.paidFrom) { Expenses.UPI -> R.string.expense_upi; Expenses.OWNER -> R.string.expense_owner; else -> R.string.expense_cash }),
+            e.note, e.origin, if (e.voided) getString(R.string.expense_voided_because, e.voidReason) else getString(R.string.expense_never_edited)).filter { it.isNotBlank() }.joinToString("\n")
+        val b = AlertDialog.Builder(this).setTitle(e.category).setMessage(detail).setNegativeButton(R.string.btn_close, null)
+        if (!e.voided) b.setPositiveButton(R.string.btn_void_expense) { _, _ ->
+            Manager.approve(this, Rules.VOID_EXPENSE) { _ ->
+                Dialogs.askReason(this, getString(R.string.expense_void_prompt), getString(R.string.btn_void_expense)) { why ->
+                    Expenses.void(this, e.id, why)
+                    Sync.kick(this)
+                    toast(getString(R.string.expense_voided))
+                    load(kick = false)
+                }
+            }
+        }
+        b.show()
     }
 
     /** One tile per way the money came in: the amount large, the way in small capitals. */

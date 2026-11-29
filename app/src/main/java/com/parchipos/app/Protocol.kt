@@ -35,6 +35,11 @@ object Protocol {
             "void" to listOf("voided", "voidReason"),
             "content" to listOf("time", "day", "deviceId", "customerId", "customer", "amount", "discount", "mode", "note"),
         ),
+        // Money paid out for the day: voided on one device while another has it, like a dues payment.
+        "expense" to linkedMapOf(
+            "void" to listOf("voided", "voidReason"),
+            "content" to listOf("time", "day", "deviceId", "origin", "amount", "category", "note", "paidFrom"),
+        ),
         // A running order is moved on one device while it is billed on another, and its guests counted on a third.
         "order" to linkedMapOf(
             "place" to listOf("tableId", "mergedInto"),

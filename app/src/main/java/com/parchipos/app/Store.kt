@@ -305,7 +305,7 @@ object Store {
         val out = ArrayList<Raw>()
         db(c).rawQuery(
             // An order goes before its rounds, though the server takes them either way round.
-            """SELECT * FROM records WHERE dirty = 1 AND kind IN ('customer','category','menuItem','itemStatus','outlet','rules','order','round')
+            """SELECT * FROM records WHERE dirty = 1 AND kind IN ('customer','category','menuItem','itemStatus','outlet','rules','order','round','expense')
                ORDER BY CASE kind WHEN 'customer' THEN 0 WHEN 'category' THEN 1 WHEN 'order' THEN 3 WHEN 'round' THEN 4 ELSE 2 END, updated_at LIMIT ?""",
             arrayOf(limit.toString()),
         ).use { cur -> while (cur.moveToNext()) rec(cur).let { out.add(Raw("records", it.kind, it.id, it.data, it.updatedAt, it.fieldTimes, it.deleted, true, it.seq, it.byUser, it.proof, it.outletId)) } }
@@ -320,7 +320,7 @@ object Store {
 
     fun outboxCount(c: Context): Int = db(c).rawQuery(
         """SELECT (SELECT COUNT(*) FROM bills WHERE dirty = 1) + (SELECT COUNT(*) FROM receipts WHERE dirty = 1)
-             + (SELECT COUNT(*) FROM records WHERE dirty = 1 AND kind IN ('customer','category','menuItem','itemStatus','outlet','rules'))""",
+             + (SELECT COUNT(*) FROM records WHERE dirty = 1 AND kind IN ('customer','category','menuItem','itemStatus','outlet','rules','expense'))""",
         null,
     ).use { it.moveToFirst(); it.getInt(0) }
 

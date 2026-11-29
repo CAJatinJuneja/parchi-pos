@@ -81,13 +81,6 @@
                 android:textColor="@color/ink_soft"
                 android:textSize="14sp" />
 
-            <!-- Items sold: name, how many, and what they came to (SalesActivity.renderItems). -->
-            <LinearLayout
-                android:id="@+id/dayItems"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="vertical" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -115,6 +108,64 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/btn_export_all" />
         </LinearLayout>
+
+        <!-- ── Expenses (plan §16): what went out today; cash ones leave the drawer. ── -->
+        <LinearLayout
+            android:id="@+id/expensesCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SectionLabel"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="0dp"
+                    android:text="@string/section_expenses" />
+
+                <TextView
+                    android:id="@+id/expensesTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/expenseList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/btnAddExpense"
+                style="@style/PayButton"
+                android:layout_width="match_parent"
+                android:layout_weight="0"
+                android:layout_marginTop="10dp"
+                android:text="@string/btn_add_expense" />
+        </LinearLayout>
+
+        <!-- Items sold: name, how many, and what they came to (SalesActivity.renderItems). -->
+        <LinearLayout
+            android:id="@+id/dayItems"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="18dp" />
 
         <!-- ── Bills ──────────────────────────────────────────── -->
         <LinearLayout

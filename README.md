@@ -117,6 +117,29 @@ and has nothing listening on a port.
   stays listed, struck through, with its reason, and is left out of the
   totals.
 
+## Expenses
+
+What the shop pays out for the day's running: milk, gas, ice, a repair.
+
+- **Sales → + Add expense:** the amount, where the money came from, what it
+  was for (tap a suggestion or type one), and an optional note. It goes on
+  the day Sales is showing; a past day needs the *back-dated bills* rule's
+  PIN, as a missed bill does.
+  - **Cash:** from the drawer. It comes out of the cash in hand.
+  - **UPI:** from the shop's UPI or bank.
+  - **Owner:** paid out of the owner's pocket, not from the till.
+- **The day's figures:**
+  - *Cash in hand* = cash bills + cash dues collected − cash expenses.
+  - *Sales after expenses* = the day's sales − every expense.
+  - **Share summary** sends both.
+- **A mistake:** tap the expense and **Void expense**, with a reason. Expenses
+  are never edited: a wrong one is voided and recorded again. The till
+  rules *Record an expense* (anyone, by default) and *Void an expense*
+  (manager's PIN, by default) decide who may.
+- **On Parchi Cloud:** every device of the outlet and the portal's Expenses
+  page see them. A device that isn't connected keeps its own and uploads
+  them when it connects; disconnecting keeps this device's own.
+
 ## Dues (credit accounts)
 
 - **Dues** at the top of the till lists every credit customer and what they

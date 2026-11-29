@@ -287,6 +287,8 @@ object Manager {
         Rules.VOID_RECEIPT -> R.string.action_void_receipt
         Rules.SOLD_OUT -> R.string.action_sold_out
         Rules.STAFF_SEES_TOTALS -> R.string.action_totals
+        Rules.EXPENSES -> R.string.action_expense
+        Rules.VOID_EXPENSE -> R.string.action_void_expense
         else -> R.string.action_other
     })
 }

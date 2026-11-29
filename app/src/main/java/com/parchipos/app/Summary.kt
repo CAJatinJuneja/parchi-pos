@@ -22,7 +22,7 @@ object Summary {
      * [sales] are the day's bills, voided ones included; [receipts] may be all
      * of them, and only those on [dayMillis]'s date are counted.
      */
-    fun text(shopName: String, dayMillis: Long, sales: List<Sale>, receipts: List<Receipt>): String {
+    fun text(shopName: String, dayMillis: Long, sales: List<Sale>, receipts: List<Receipt>, expenses: List<Expenses.Expense> = emptyList()): String {
         val dayKey = key(dayMillis)
         val mine = sales.filter { it.day == dayKey }
         val live = mine.filterNot { it.voided }
@@ -46,6 +46,14 @@ object Summary {
                 append("Dues collected: Cash ${rs(collected.filter { it.mode == "CASH" }.sumOf { it.amount })}" +
                     ", UPI ${rs(collected.filter { it.mode == "UPI" }.sumOf { it.amount })}\n")
             }
+            // Expenses (plan §16): cash ones came out of the drawer.
+            val spent = Expenses.totals(expenses.filter { it.day == dayKey })
+            if (spent.count > 0) {
+                append("Expenses: ${rs(spent.all)}" + (if (spent.cash != spent.all) " (cash ${rs(spent.cash)})" else "") + "\n")
+            }
+            val cashIn = live.filter { it.payment == "CASH" }.sumOf { it.total } + collected.filter { it.mode == "CASH" }.sumOf { it.amount } - spent.cash
+            append("Cash in hand: ${rs(cashIn)}\n")
+            if (spent.count > 0) append("Sales after expenses: ${rs(live.sumOf { it.total } - spent.all)}\n")
             if (live.isNotEmpty()) {
                 append("\nItems sold:\n")
                 itemTotals(live).forEach { (name, qty) -> append("$qty × $name\n") }
