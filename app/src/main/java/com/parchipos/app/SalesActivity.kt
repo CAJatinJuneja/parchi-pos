@@ -85,7 +85,22 @@ class SalesActivity : ParchiActivity() {
             if (all.isEmpty()) toast(getString(R.string.wastage_export_none))
             else export(Wastage.toCsv(all), "wastage-${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}.csv")
         }
+    }
+
+    /** What [load] last showed; a sync that brought nothing new leaves the screen alone. */
+    private var shownVersion = ""
+    /** Other devices' bills, payments and expenses show as they arrive, not only on opening Sales. */
+    private val refresh: () -> Unit = { if (!isFinishing && Store.version(this) != shownVersion) load(kick = false) }
+
+    override fun onResume() {
+        super.onResume()
+        SyncEngine.listen(refresh)
         load()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        SyncEngine.unlisten(refresh)
     }
 
     /** uids of bills IceCreamOS has not got in their current state; empty when sync is off. */
@@ -98,6 +113,7 @@ class SalesActivity : ParchiActivity() {
             toast(getString(R.string.loading_day))
             thread { if (SyncEngine.loadDay(this, shownDay)) runOnUiThread { if (!isFinishing) load(kick = false) } }
         }
+        shownVersion = Store.version(this)
         sales = Sales.forDay(this, shownDay).sortedByDescending { it.time }
         // load() follows every edit here, so this is also what sends one; when
         // the sync finishes, other phones' bills and edits are shown too.

@@ -37,8 +37,18 @@ class MenuActivity : ParchiActivity() {
 
     override fun onResume() {
         super.onResume()
+        SyncEngine.listen(refresh)
         render()
     }
+
+    override fun onPause() {
+        super.onPause()
+        SyncEngine.unlisten(refresh)
+    }
+
+    /** What [render] last showed; an edit from the portal or another device shows as it arrives. */
+    private var shownVersion = ""
+    private val refresh: () -> Unit = { if (!isFinishing && Store.version(this) != shownVersion) render() }
 
     private val connected: Boolean get() = Cloud.connected(this)
 
@@ -55,6 +65,7 @@ class MenuActivity : ParchiActivity() {
     }
 
     private fun render() {
+        shownVersion = Store.version(this)
         val readOnly = readOnly // once per render: it reads the staff list
         val items = Menu.all(this)
         noItems.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
