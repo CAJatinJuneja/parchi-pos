@@ -433,6 +433,17 @@ object Store {
         }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
+    /**
+     * Moves whenever a bill, payment or record is written here, arrives, is acknowledged,
+     * refused or removed. Screens redraw on every sync; comparing this first keeps a quiet
+     * sync (nothing new) from redrawing them.
+     */
+    fun version(c: Context): String = listOf("bills", "receipts", "records").joinToString("|") { t ->
+        db(c).rawQuery(
+            "SELECT count(*), coalesce(max(updated_at), 0), coalesce(max(seq), 0), coalesce(sum(dirty), 0), count(sync_error) FROM $t", null,
+        ).use { cur -> cur.moveToFirst(); (0..4).joinToString(".") { cur.getLong(it).toString() } }
+    }
+
     fun count(c: Context, table: String, where: String): Int =
         db(c).rawQuery("SELECT COUNT(*) FROM $table WHERE $where", null).use { it.moveToFirst(); it.getInt(0) }
 

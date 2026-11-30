@@ -58,10 +58,21 @@ class LedgerActivity : ParchiActivity() {
     /** A bill put on credit at the till, or voided in Sales, changes what is owed. */
     override fun onResume() {
         super.onResume()
+        SyncEngine.listen(refresh)
         load()
     }
 
+    override fun onPause() {
+        super.onPause()
+        SyncEngine.unlisten(refresh)
+    }
+
+    /** What [load] last showed; a credit bill or payment from another device shows as it arrives. */
+    private var shownVersion = ""
+    private val refresh: () -> Unit = { if (!isFinishing && Store.version(this) != shownVersion) load() }
+
     private fun load() {
+        shownVersion = Store.version(this)
         list.removeAllViews()
         val name = customer
         if (name == null) loadAccounts() else loadStatement(name)
