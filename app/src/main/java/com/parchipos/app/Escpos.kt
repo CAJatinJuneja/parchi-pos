@@ -92,6 +92,11 @@ object Escpos {
         // From the first Parchi Cloud connection on: the GST-style invoice number.
         sale.invoiceNo?.let { b.line("Invoice $it") }
         sale.table?.let { b.line(row2("Table $it", sale.covers?.let { n -> "$n guests" } ?: "", w)) }
+        // Counter bills: tables and platform orders already say how the food goes.
+        if (sale.table == null && sale.channel == null) when (sale.type) {
+            OrderType.DINE_IN -> b.line("Dine In")
+            OrderType.TAKEAWAY -> b.line("Takeaway")
+        }
         b.line("-".repeat(w))
 
         // Columns: item (variable) | qty (3) | rate (6) | amount (8)
@@ -157,8 +162,12 @@ object Escpos {
         // A platform's order says so first, large, with its order number: it goes in a bag, not to a table.
         sale.channel?.let { ch ->
             b.center().bold(true).size(0x11).line(channelName(ch) + (sale.channelOrderId?.let { " #$it" } ?: "")).size(0)
+            // Which of the outlet's restaurants on it: the kitchen packs in that brand's box.
+            sale.listingName?.let { b.bold(true).size(0x01).line(it.uppercase(Locale.US).take(shop.width)).size(0) }
         }
         b.center().bold(true).size(0x11).line("TOKEN ${sale.label}").size(0)
+        // A counter order tells the kitchen whether to plate it or pack it.
+        if (sale.channel == null && sale.table == null && sale.type != null) b.size(0x01).line(OrderType.slip(sale.type)).size(0)
         b.line("KITCHEN  " + time(sale.time) + if (sale.customer.isNotBlank()) "  ${sale.customer}" else "").bold(false)
         b.left().line("-".repeat(w))
 

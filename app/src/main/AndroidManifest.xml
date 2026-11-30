@@ -77,6 +77,12 @@
             android:label="@string/title_ledger" />
 
         <activity
+            android:name=".PayoutsActivity"
+            android:exported="false"
+            android:label="@string/title_payouts"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+
+        <activity
             android:name=".CloudActivity"
             android:exported="false"
             android:label="@string/title_cloud"

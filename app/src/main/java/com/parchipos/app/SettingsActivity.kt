@@ -124,6 +124,33 @@ class SettingsActivity : ParchiActivity() {
             isChecked = Feedback.soundOn(this@SettingsActivity)
             setOnCheckedChangeListener { _, on -> Feedback.setSound(this@SettingsActivity, on) }
         }
+        // What a counter bill starts as; the cashier can switch it on each order.
+        findViewById<LinearLayout>(R.id.tillCard).apply {
+            addView(TextView(this@SettingsActivity).apply {
+                text = getString(R.string.counter_default_type)
+                textSize = 15f
+                setTextColor(getColor(R.color.ink))
+                setPadding(0, dp(10), 0, dp(4))
+            })
+            val group = android.widget.RadioGroup(this@SettingsActivity).apply { orientation = android.widget.RadioGroup.HORIZONTAL }
+            listOf(OrderType.TAKEAWAY, OrderType.DINE_IN).forEach { t ->
+                group.addView(android.widget.RadioButton(this@SettingsActivity).apply {
+                    id = View.generateViewId()
+                    text = OrderType.label(this@SettingsActivity, t)
+                    textSize = 15f
+                    setTextColor(getColor(R.color.ink))
+                    isChecked = OrderType.counterDefault(this@SettingsActivity) == t
+                    setOnCheckedChangeListener { _, on -> if (on) OrderType.setCounterDefault(this@SettingsActivity, t) }
+                }, android.widget.RadioGroup.LayoutParams(0, dp(48), 1f))
+            }
+            addView(group)
+            addView(TextView(this@SettingsActivity).apply {
+                text = getString(R.string.counter_default_type_hint)
+                textSize = 13f
+                setTextColor(getColor(R.color.ink_faint))
+                setPadding(0, 0, 0, dp(6))
+            })
+        }
         // Swiggy and Zomato orders: an outlet on Parchi Cloud sets them in the portal; a device of its own, here.
         if (!Cloud.connected(this)) {
             val card = findViewById<LinearLayout>(R.id.tillCard)
@@ -147,6 +174,26 @@ class SettingsActivity : ParchiActivity() {
                     setPadding(dp(32), 0, 0, dp(6))
                 })
             }
+        }
+        // Swiggy / Zomato payout terms and the weekly reconciliation; a manager's, like the menu.
+        findViewById<LinearLayout>(R.id.tillCard).apply {
+            addView(Button(this@SettingsActivity).apply {
+                text = getString(R.string.btn_payouts)
+                isAllCaps = false
+                textSize = 15f
+                setTextColor(getColor(R.color.ink))
+                setBackgroundResource(R.drawable.btn_secondary)
+                setOnClickListener {
+                    val go = { startActivity(Intent(this@SettingsActivity, PayoutsActivity::class.java)) }
+                    if (Cloud.connected(this@SettingsActivity)) Manager.unlock(this@SettingsActivity) { go() } else go()
+                }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
+            addView(TextView(this@SettingsActivity).apply {
+                text = getString(R.string.btn_payouts_hint)
+                textSize = 13f
+                setTextColor(getColor(R.color.ink_faint))
+                setPadding(0, dp(4), 0, dp(6))
+            })
         }
         findViewById<Button>(R.id.btnTestKitchen).setOnClickListener { testPrint(kitchen = true) }
         findViewById<Button>(R.id.btnCopyLog).setOnClickListener {

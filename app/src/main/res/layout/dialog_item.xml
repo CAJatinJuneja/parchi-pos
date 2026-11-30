@@ -41,4 +41,11 @@
         android:hint="@string/hint_category"
         android:importantForAutofill="no"
         android:inputType="textCapWords" />
+
+    <!-- One price box per platform the outlet takes orders on (MenuActivity adds them). Blank = the menu price. -->
+    <LinearLayout
+        android:id="@+id/itemPlatformPrices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
 </LinearLayout>

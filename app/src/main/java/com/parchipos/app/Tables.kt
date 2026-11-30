@@ -298,6 +298,7 @@ object Tables {
             approvals = approvals.map { ApprovalNote.from(it.toJson(uid)) },
             orderId = root.id, table = tableName, roundIds = roundIds,
             covers = party.sumOf { it.covers ?: 0 }.takeIf { it > 0 }, serviceChargePct = serviceChargePct,
+            orderType = OrderType.DINE_IN,
         )
         Sales.record(c, sale)
         for (o in party) edit(c, o, setOf("status")) { d ->

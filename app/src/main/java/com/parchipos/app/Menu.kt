@@ -9,7 +9,8 @@ import java.util.UUID
 /** One size or flavour of an item: "Half", "Cone", "Mint". */
 data class Variant(val label: String, val price: Double, val id: String = "", val channelPrices: Map<String, Double> = emptyMap()) {
     /** What this size costs on [channel] (Swiggy, Zomato), set in the portal; the menu price where it has none. */
-    fun priceOn(channel: String?): Double = channel?.let(channelPrices::get) ?: price
+    /** [channel] is a platform ("SWIGGY") or one restaurant on it ("SWIGGY:l…"): the restaurant's price, else the platform's, else the menu's. */
+    fun priceOn(channel: String?): Double = channel?.let { channelPrices[it] ?: channelPrices[it.substringBefore(':')] } ?: price
 }
 
 data class MenuItem(
@@ -32,8 +33,18 @@ data class MenuItem(
     val soldOut: Boolean = false,
     /** Its own price on each platform (Swiggy, Zomato), set in the portal (plan §17). */
     val channelPrices: Map<String, Double> = emptyMap(),
+    /**
+     * A platform's own sizes for this item, when they differ from the
+     * counter's (momos as 4 pcs / 8 pcs on Swiggy and Zomato, Half / Full at
+     * the counter). Each is priced for that platform.
+     */
+    val channelVariants: Map<String, List<Variant>> = emptyMap(),
 ) {
-    fun priceOn(channel: String?): Double = channel?.let(channelPrices::get) ?: price
+    /** [channel] is a platform ("SWIGGY") or one restaurant on it ("SWIGGY:l…"): the restaurant's price, else the platform's, else the menu's. */
+    fun priceOn(channel: String?): Double = channel?.let { channelPrices[it] ?: channelPrices[it.substringBefore(':')] } ?: price
+
+    /** The sizes offered on [channel]: its own, if it has them, else the counter's. */
+    fun sizesOn(channel: String?): List<Variant> = channel?.let { channelVariants[it] ?: channelVariants[it.substringBefore(':')] } ?: variants
 }
 
 /**
@@ -191,6 +202,15 @@ object Menu {
         return id
     }
 
+    /** {"SWIGGY": [{"label": "4 pcs", "price": 16000}, ...]}: a platform's own sizes. */
+    private fun channelVariants(o: JSONObject): Map<String, List<Variant>> {
+        val cv = o.optJSONObject("channelVariants") ?: return emptyMap()
+        return cv.keys().asSequence().mapNotNull { ch ->
+            val a = cv.optJSONArray(ch) ?: return@mapNotNull null
+            ch to (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { Variant(it.optString("label"), Protocol.rupees(it.optLong("price"))) }
+        }.filter { it.second.isNotEmpty() }.toMap()
+    }
+
     private fun channelPrices(o: JSONObject): Map<String, Double> {
         val cp = o.optJSONObject("channelPrices") ?: return emptyMap()
         return cp.keys().asSequence().filter { !cp.isNull(it) }.associateWith { Protocol.rupees(cp.optLong(it)) }
@@ -209,6 +229,7 @@ object Menu {
             category = cat?.data?.optString("name") ?: "",
             variants = (0 until va.length()).map { va.getJSONObject(it).let { v -> Variant(v.optString("label"), Protocol.rupees(v.optLong("price")), v.optString("id"), channelPrices(v)) } },
             channelPrices = channelPrices(d),
+            channelVariants = channelVariants(d),
             sort = d.optDouble("sort", 0.0),
             categoryId = if (cat != null) catId else null,
             tax = own ?: cat?.data?.optDouble("taxRate")?.takeUnless(Double::isNaN),
@@ -265,6 +286,80 @@ object Menu {
     fun formatPrice(item: MenuItem): String =
         if (item.variants.isEmpty()) plain(item.price)
         else item.variants.joinToString(" / ") { "${it.label} ${plain(it.price)}" }
+
+    // ── Platform prices (Swiggy, Zomato) ──────────────────────────────
+
+    /** One platform's prices for an item: its own, or one per size by label. NONE: the menu price applies. */
+    data class PlatformPrice(val price: Double?, val sizes: Map<String, Double>, val ownSizes: List<Variant>? = null) {
+        companion object { val NONE = PlatformPrice(null, emptyMap()) }
+    }
+
+    /** The platform's prices as typed in the menu: "290", or "Half 160 / Full 290"; blank when it has none. */
+    fun formatPlatformPrice(item: MenuItem, channel: String): String =
+        item.channelVariants[channel]?.joinToString(" / ") { "${it.label} ${plain(it.price)}" }
+        ?: if (item.variants.isEmpty()) item.channelPrices[channel]?.let(::plain).orEmpty()
+        else item.variants.mapNotNull { v -> v.channelPrices[channel]?.let { "${v.label} ${plain(it)}" } }.joinToString(" / ")
+
+    /**
+     * Reads a platform price for an item whose counter sizes are [sizes]:
+     * - one number, for a single-price item;
+     * - "Half 160 / Full 290", the counter's sizes at the platform's prices
+     *   (sizes left out keep the menu price);
+     * - "4 pcs 160 / 8 pcs 290", names the counter doesn't use: the platform's
+     *   own sizes, which replace the counter's on that platform.
+     * Null if unreadable.
+     */
+    fun parsePlatformPrice(raw: String, sizes: List<Variant>): PlatformPrice? {
+        val s = raw.trim()
+        if (s.isEmpty()) return PlatformPrice.NONE
+        if (!s.contains('/') && s.split(Regex("\\s+")).size == 1) {
+            // A bare number: the price of a single-price item. An item with sizes needs them named.
+            return if (sizes.isEmpty()) number(s)?.let { PlatformPrice(it, emptyMap()) } else null
+        }
+        val parts = s.split('/').map { part ->
+            val bits = part.trim().split(Regex("\\s+"))
+            val price = number(bits.last()) ?: return null
+            val label = bits.dropLast(1).joinToString(" ")
+            if (label.isEmpty()) return null
+            label to price
+        }
+        if (parts.map { it.first.lowercase(Locale.ROOT) }.distinct().size != parts.size) return null
+        val matched = parts.map { (label, price) -> sizes.find { it.label.equals(label, ignoreCase = true) }?.let { it.label to price } }
+        return if (matched.all { it != null }) PlatformPrice(null, matched.filterNotNull().toMap())
+            else PlatformPrice(null, emptyMap(), parts.map { Variant(it.first, it.second) })
+    }
+
+    /**
+     * Sets [prices] (platform → its prices) on item [id], replacing what each
+     * of those platforms had. Other platforms' prices are left alone.
+     */
+    fun setPlatformPrices(c: Context, id: String, prices: Map<String, PlatformPrice>) {
+        Store.tx(c) {
+            val rec = Store.record(c, "menuItem", id) ?: return@tx
+            val d = JSONObject(rec.data.toString())
+            fun apply(o: JSONObject, ch: String, price: Double?) {
+                val cp = o.optJSONObject("channelPrices") ?: JSONObject()
+                if (price != null) cp.put(ch, Protocol.paise(price)) else cp.remove(ch)
+                if (cp.length() > 0) o.put("channelPrices", cp) else o.remove("channelPrices")
+            }
+            val va = d.optJSONArray("variants") ?: JSONArray()
+            for ((ch, p) in prices) {
+                // The platform's own sizes, or none (it uses the counter's).
+                val cv = d.optJSONObject("channelVariants") ?: JSONObject()
+                val own = p.ownSizes
+                if (own != null) cv.put(ch, JSONArray().apply { own.forEach { put(JSONObject().put("label", it.label).put("price", Protocol.paise(it.price))) } })
+                else cv.remove(ch)
+                if (cv.length() > 0) d.put("channelVariants", cv) else d.remove("channelVariants")
+                apply(d, ch, if (va.length() == 0) p.price else null)
+                for (i in 0 until va.length()) {
+                    val v = va.getJSONObject(i)
+                    apply(v, ch, p.sizes.entries.find { it.key.equals(v.optString("label"), ignoreCase = true) }?.value)
+                }
+            }
+            if (d.toString() == rec.data.toString()) return@tx
+            put(c, rec.copy(data = d, updatedAt = maxOf(System.currentTimeMillis(), rec.updatedAt + 1), dirty = true))
+        }
+    }
 
     class Parsed(val items: List<MenuItem>, val skipped: Int)
 

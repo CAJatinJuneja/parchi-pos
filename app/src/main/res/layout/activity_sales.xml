@@ -157,6 +157,54 @@
                 android:text="@string/btn_add_expense" />
         </LinearLayout>
 
+        <!-- ── Wastage: what was thrown away today and why. The BOM costs it. ── -->
+        <LinearLayout
+            android:id="@+id/wastageCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SectionLabel"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="0dp"
+                    android:text="@string/section_wastage" />
+
+                <TextView
+                    android:id="@+id/wastageCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/wastageList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/btnAddWastage"
+                style="@style/PayButton"
+                android:layout_width="match_parent"
+                android:layout_weight="0"
+                android:layout_marginTop="10dp"
+                android:text="@string/btn_add_wastage" />
+        </LinearLayout>
+
         <!-- Items sold: name, how many, and what they came to (SalesActivity.renderItems). -->
         <LinearLayout
             android:id="@+id/dayItems"

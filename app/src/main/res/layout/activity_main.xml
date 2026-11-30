@@ -436,6 +436,19 @@
             android:textSize="13sp"
             android:visibility="gone" />
 
+        <!-- Swiggy / Zomato orders: the packing charge the platform pays on with the order. Tap to change. -->
+        <TextView
+            android:id="@+id/packingLine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/row_bg_plain"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:textColor="@color/accent"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
         <!-- Suggests customers who already have a credit account, so one person is not two accounts. -->
         <AutoCompleteTextView
             android:id="@+id/customer"
@@ -445,6 +458,26 @@
             android:hint="@string/hint_customer"
             android:importantForAutofill="no"
             android:inputType="textPersonName|textCapWords" />
+
+        <!-- Counter bills only: tables are dine-in, platform orders delivery. Packing in the BOM follows it. -->
+        <LinearLayout
+            android:id="@+id/orderTypeRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/typeDineIn"
+                style="@style/PayButton"
+                android:text="@string/order_dine_in" />
+
+            <Button
+                android:id="@+id/typeTakeaway"
+                style="@style/PayButton"
+                android:layout_marginStart="8dp"
+                android:text="@string/order_takeaway" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
