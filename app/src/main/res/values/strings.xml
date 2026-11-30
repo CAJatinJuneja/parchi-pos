@@ -598,6 +598,8 @@
     <string name="payout_line_gross">= Order value: %1$s</string>
     <string name="payout_line_commission">− Commission: %1$s</string>
     <string name="payout_line_fees">− Other fees: %1$s</string>
+    <string name="btn_export_wastage">Export wastage (CSV)</string>
+    <string name="wastage_export_none">No wastage recorded yet.</string>
     <string name="payout_line_gst">− GST on commission and fees: %1$s</string>
     <string name="payout_line_tds">− TDS: %1$s</string>
     <string name="payout_line_expected">Expected payout: %1$s</string>
