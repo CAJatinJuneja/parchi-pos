@@ -153,7 +153,7 @@ object CloudSetup {
         db.delete("receipts", "src = ?", arrayOf(Src.CLOUD))
         db.execSQL("UPDATE bills SET seq = 0, dirty = 0, sync_error = NULL")
         db.execSQL("UPDATE receipts SET seq = 0, dirty = 0, sync_error = NULL")
-        db.delete("records", "kind NOT IN ('category','menuItem','expense','wastage') OR deleted = 1", null)
+        db.delete("records", "kind NOT IN ('category','menuItem','expense','wastage','payout') OR deleted = 1", null)
         // Expenses and wastage: this device's own stay, as its own again (no device id until it connects); the account's others go.
         for (kind in listOf("expense", Wastage.KIND)) {
             val drop = ArrayList<String>()

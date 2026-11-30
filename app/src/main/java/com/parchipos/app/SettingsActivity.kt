@@ -175,6 +175,26 @@ class SettingsActivity : ParchiActivity() {
                 })
             }
         }
+        // Swiggy / Zomato payout terms and the weekly reconciliation; a manager's, like the menu.
+        findViewById<LinearLayout>(R.id.tillCard).apply {
+            addView(Button(this@SettingsActivity).apply {
+                text = getString(R.string.btn_payouts)
+                isAllCaps = false
+                textSize = 15f
+                setTextColor(getColor(R.color.ink))
+                setBackgroundResource(R.drawable.btn_secondary)
+                setOnClickListener {
+                    val go = { startActivity(Intent(this@SettingsActivity, PayoutsActivity::class.java)) }
+                    if (Cloud.connected(this@SettingsActivity)) Manager.unlock(this@SettingsActivity) { go() } else go()
+                }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
+            addView(TextView(this@SettingsActivity).apply {
+                text = getString(R.string.btn_payouts_hint)
+                textSize = 13f
+                setTextColor(getColor(R.color.ink_faint))
+                setPadding(0, dp(4), 0, dp(6))
+            })
+        }
         findViewById<Button>(R.id.btnTestKitchen).setOnClickListener { testPrint(kitchen = true) }
         findViewById<Button>(R.id.btnCopyLog).setOnClickListener {
             try {

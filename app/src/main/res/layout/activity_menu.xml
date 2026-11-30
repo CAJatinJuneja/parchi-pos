@@ -41,6 +41,18 @@
                 android:text="@string/btn_paste_list" />
         </LinearLayout>
 
+        <!-- Every item's Swiggy / Zomato price in one list; shown when the outlet takes platform orders. -->
+        <Button
+            android:id="@+id/btnPlatformPrices"
+            style="@style/PayButton"
+            android:layout_width="match_parent"
+            android:layout_weight="0"
+            android:layout_marginTop="8dp"
+            android:text="@string/btn_platform_prices"
+            android:textColor="@color/accent"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

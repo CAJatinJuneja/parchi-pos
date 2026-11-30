@@ -162,6 +162,8 @@ object Escpos {
         // A platform's order says so first, large, with its order number: it goes in a bag, not to a table.
         sale.channel?.let { ch ->
             b.center().bold(true).size(0x11).line(channelName(ch) + (sale.channelOrderId?.let { " #$it" } ?: "")).size(0)
+            // Which of the outlet's restaurants on it: the kitchen packs in that brand's box.
+            sale.listingName?.let { b.bold(true).size(0x01).line(it.uppercase(Locale.US).take(shop.width)).size(0) }
         }
         b.center().bold(true).size(0x11).line("TOKEN ${sale.label}").size(0)
         // A counter order tells the kitchen whether to plate it or pack it.

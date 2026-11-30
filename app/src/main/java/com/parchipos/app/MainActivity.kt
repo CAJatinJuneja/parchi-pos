@@ -111,6 +111,12 @@ class MainActivity : ParchiActivity() {
     private val cart = LinkedHashMap<String, CartLine>()
     private var category: String? = null
     private var payment = "CASH"
+    /** Packing charge on a platform order; starts at that platform's usual one (Payouts terms). */
+    private var packing = 0.0
+    /** Which of the outlet's restaurants on [channel] the order came to, when it has several. */
+    private var listing: Payouts.Listing? = null
+    /** The cashier typed this order's packing: it no longer follows the cart. */
+    private var packingEdited = false
     /** Dine-in or takeaway for a counter bill; starts at the outlet's usual one (Settings) for each new order. */
     private var orderType = OrderType.TAKEAWAY
     /** Where this order is from: null for the counter, else a platform (Swiggy, Zomato) whose prices it uses. */
@@ -488,36 +494,55 @@ class MainActivity : ParchiActivity() {
         row.visibility = if (chs.isEmpty() || inTable) View.GONE else View.VISIBLE
         row.removeAllViews()
         if (chs.isEmpty()) return
-        val all = listOf<String?>(null) + chs
-        all.forEachIndexed { i, ch ->
-            val on = ch == channel
+        // One chip per restaurant the outlet is on a platform as (two Swiggy listings → two chips).
+        val all = listOf<Pair<String?, Payouts.Listing?>>(null to null) +
+            chs.flatMap { ch -> Payouts.listings(this, ch).map { ch to it }.ifEmpty { listOf(ch to null) } }
+        if (listing != null && all.none { it.first == channel && it.second?.id == listing?.id }) listing = null
+        val twoLines = all.any { it.second != null }
+        all.forEachIndexed { i, (ch, l) ->
+            val on = ch == channel && l?.id == listing?.id
             row.addView(TextView(this).apply {
-                text = (if (on) "✓ " else "") + (if (ch == null) getString(R.string.channel_counter) else Channels.label(this@MainActivity, ch))
-                textSize = 14f
+                text = (if (on) "✓ " else "") + when {
+                    ch == null -> getString(R.string.channel_counter)
+                    l != null -> l.name + "\n" + Channels.label(this@MainActivity, ch)
+                    else -> Channels.label(this@MainActivity, ch)
+                }
+                textSize = if (twoLines) 12f else 14f
                 gravity = Gravity.CENTER
-                setPadding(dp(14), 0, dp(14), 0)
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(dp(8), 0, dp(8), 0)
                 setTypeface(Fonts.sans(this@MainActivity), if (on) Typeface.BOLD else Typeface.NORMAL)
                 setTextColor(getColor(if (on) R.color.on_accent else R.color.ink))
                 setBackgroundResource(if (on) R.drawable.chip_selected else R.drawable.chip)
-                setOnClickListener { setChannel(ch) }
-            }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { if (i < all.size - 1) marginEnd = dp(6) })
+                setOnClickListener { setChannel(ch, l) }
+            }, LinearLayout.LayoutParams(0, dp(if (twoLines) 48 else 40), 1f).apply { if (i < all.size - 1) marginEnd = dp(6) })
         }
     }
 
-    /** Switches the order's source; lines already in it take the new prices. */
-    private fun setChannel(ch: String?) {
-        if (ch == channel) return
+    /** Where platform prices are looked up: the restaurant on the platform ("SWIGGY:l…"), else the platform. */
+    private fun priceKey(ch: String?, l: Payouts.Listing?): String? = ch?.let { c -> l?.let { "$c:${it.id}" } ?: c }
+
+    /** Switches the order's source (and which of the outlet's restaurants on it); lines already in it take the new prices. */
+    private fun setChannel(ch: String?, to: Payouts.Listing? = null) {
+        if (ch == channel && to?.id == listing?.id) return
+        listing = if (ch == null) null else to
+        // Another restaurant on the same platform: its prices, but the customer box keeps the order number.
+        val sameChannel = ch == channel
         channel = ch
+        packingEdited = false
         if (cart.isNotEmpty()) {
             var changed = false
             for (line in cart.values) {
                 val item = menu.find { it.id == line.itemId } ?: continue
-                val price = line.variant?.let { v -> item.variants.find { it.label == v }?.priceOn(ch) } ?: item.priceOn(ch)
+                // A size the platform doesn't have (it has its own, 4 pcs / 8 pcs) keeps its price.
+                val key = priceKey(ch, listing)
+                val price = line.variant?.let { v -> item.sizesOn(key).find { it.label == v }?.priceOn(key) ?: line.price } ?: item.priceOn(key)
                 if (price != line.price) { line.price = price; line.basePrice = price; changed = true }
             }
-            if (changed) Feedback.bar(this, getString(R.string.channel_prices_now, if (ch == null) getString(R.string.channel_counter) else Channels.label(this, ch)), ms = 3_000)
+            if (changed) Feedback.bar(this, getString(R.string.channel_prices_now, if (ch == null) getString(R.string.channel_counter) else listing?.name ?: Channels.label(this, ch)), ms = 3_000)
         }
-        if (ch == null) { customer.setText(""); reloadCustomers() } else customer.setText("")
+        if (!sameChannel) { if (ch == null) { customer.setText(""); reloadCustomers() } else customer.setText("") }
         renderSource()
         renderGrid()
         renderCart()
@@ -613,7 +638,8 @@ class MainActivity : ParchiActivity() {
 
     private fun tile(item: MenuItem): View {
         val qty = cart.values.filter { it.itemId == item.id }.sumOf { it.qty }
-        val prices = item.variants.map { it.priceOn(channel) }.ifEmpty { listOf(item.priceOn(channel)) }
+        val key = priceKey(channel, listing)
+        val prices = item.sizesOn(key).map { it.priceOn(key) }.ifEmpty { listOf(item.priceOn(key)) }
         val priceText = if (item.soldOut) getString(R.string.sold_out)
             else if (prices.min() == prices.max()) rs(prices.min()) else "${rs(prices.min())} – ${rs(prices.max())}"
 
@@ -705,14 +731,17 @@ class MainActivity : ParchiActivity() {
 
     /** Single-price items go straight in; the rest ask which size or flavour. */
     private fun pick(item: MenuItem) {
-        if (item.variants.isEmpty()) {
-            addLine(item.id, item.id, item.name, item.priceOn(channel), null, item.tax)
+        // On a platform the item may have its own sizes (4 pcs / 8 pcs instead of Half / Full).
+        val key = priceKey(channel, listing)
+        val sizes = item.sizesOn(key)
+        if (sizes.isEmpty()) {
+            addLine(item.id, item.id, item.name, item.priceOn(key), null, item.tax)
             return
         }
         // Big buttons, two across, the price under each size: picked with a thumb, mid-rush.
         lateinit var dialog: AlertDialog
         val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(4), dp(20), dp(4)) }
-        item.variants.chunked(2).forEach { pair ->
+        sizes.chunked(2).forEach { pair ->
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             for (i in 0 until 2) {
                 val lp = LinearLayout.LayoutParams(0, dp(68), 1f).apply { if (i > 0) marginStart = dp(10) }
@@ -723,9 +752,9 @@ class MainActivity : ParchiActivity() {
                     gravity = Gravity.CENTER
                     setBackgroundResource(R.drawable.tile)
                     addView(TextView(this@MainActivity).apply { text = v.label; textSize = 16f; gravity = Gravity.CENTER; setTextColor(getColor(R.color.ink)); maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
-                    addView(TextView(this@MainActivity).apply { text = rs(v.priceOn(channel)); textSize = 14f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.accent)) })
+                    addView(TextView(this@MainActivity).apply { text = rs(v.priceOn(key)); textSize = 14f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.accent)) })
                     setOnClickListener {
-                        addLine(item.id + "|" + v.label, item.id, "${item.name} (${v.label})", v.priceOn(channel), v.label, item.tax)
+                        addLine(item.id + "|" + v.label, item.id, "${item.name} (${v.label})", v.priceOn(key), v.label, item.tax)
                         dialog.dismiss()
                     }
                 }, lp)
@@ -813,6 +842,15 @@ class MainActivity : ParchiActivity() {
         discountLine.text = getString(R.string.discount_applied, rs(subtotal), rs(off),
             discountPct?.let { " (" + Sales.money(it).removeSuffix(".00") + "%)" } ?: "", discountReason)
         btnDiscount.text = if (off > 0) getString(R.string.btn_discount_on, rs(off)) else getString(R.string.btn_discount)
+        val packingLine = findViewById<TextView>(R.id.packingLine)
+        val ch = channel
+        packingLine.visibility = if (ch != null && !inTable && cart.isNotEmpty()) View.VISIBLE else View.GONE
+        if (ch != null) {
+            // From the packing rules (₹10 an order with waffles, ₹6 a snack…), until the cashier sets it.
+            if (!packingEdited) packing = Payouts.packingFor(cart.values.map { l -> (menu.find { it.id == l.itemId }?.category ?: "") to l.qty }, Payouts.packingRules(this))
+            packingLine.text = getString(if (packingEdited) R.string.packing_line_edited else R.string.packing_line, rs(packing))
+            packingLine.setOnClickListener { editPacking() }
+        }
         // Beside the menu the panel is narrow, and the Print button already gives the count.
         cartTitle.text = resources.getQuantityString(R.plurals.cart_title, count, count)
         cartTitle.visibility = if (wide) View.INVISIBLE else View.VISIBLE
@@ -823,7 +861,7 @@ class MainActivity : ParchiActivity() {
         }
         val day = billDay
         btnCharge.text = when {
-            channel != null -> getString(R.string.btn_send_channel, Channels.label(this, channel), count, rs(total))
+            channel != null -> getString(R.string.btn_send_channel, listing?.name ?: Channels.label(this, channel), count, rs(total))
             day == null -> getString(R.string.btn_charge, count, rs(total))
             else -> getString(R.string.btn_charge_past, count, rs(total), shortDay(day))
         }
@@ -1012,6 +1050,34 @@ class MainActivity : ParchiActivity() {
         return item.id
     }
 
+    /** This order's packing charge, as the platform's order shows it; the platform's usual one is in its payout terms. */
+    private fun editPacking() {
+        val field = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(Sales.money(packing).removeSuffix(".00"))
+            selectAll()
+        }
+        val pad = dp(24)
+        val d = AlertDialog.Builder(this)
+            .setTitle(R.string.packing_title)
+            .setView(LinearLayout(this).apply { setPadding(pad, dp(8), pad, 0); addView(field, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)) })
+            .setPositiveButton(R.string.btn_apply, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .apply { if (packingEdited) setNeutralButton(R.string.btn_packing_auto) { _, _ -> packingEdited = false; renderCart() } }
+            .create()
+        d.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        d.show()
+        field.requestFocus()
+        d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val v = field.text.toString().trim().ifEmpty { "0" }.toDoubleOrNull()
+            if (v == null || v < 0) { field.error = getString(R.string.err_price); return@setOnClickListener }
+            packing = Math.round(v * 100) / 100.0
+            packingEdited = true
+            d.dismiss()
+            renderCart()
+        }
+    }
+
     private fun discountAmount(subtotal: Double): Double {
         val raw = discountPct?.let { subtotal * it / 100 } ?: discountFlat
         return Math.round(raw.coerceIn(0.0, subtotal) * 100) / 100.0
@@ -1094,8 +1160,10 @@ class MainActivity : ParchiActivity() {
         customer.setText("")
         search.setText("")
         payment = "CASH"
+        packing = 0.0
+        packingEdited = false
         orderType = OrderType.counterDefault(this)
-        if (channel != null) { channel = null; renderSource(); reloadCustomers() }
+        if (channel != null) { channel = null; listing = null; renderSource(); reloadCustomers() }
         renderPayment()
         renderGrid()
         renderCart()
@@ -1172,6 +1240,9 @@ class MainActivity : ParchiActivity() {
             discount = discountAmount(cart.values.sumOf { it.price * it.qty }),
             discountReason = discountReason,
             orderType = if (ch != null) OrderType.DELIVERY else orderType,
+            packing = if (ch != null) packing else 0.0,
+            listing = if (ch != null) listing?.id else null,
+            listingName = if (ch != null) listing?.name else null,
         )
         try {
             Sales.record(this, sale)
@@ -1189,7 +1260,7 @@ class MainActivity : ParchiActivity() {
         Feedback.sale(btnCharge)
         if (ch != null) {
             // The kitchen needs to make it; the platform gives the customer its own invoice.
-            Feedback.bar(this, getString(R.string.channel_sent, Channels.label(this, ch), sale.label, rs(sale.total)), ms = 3_500)
+            Feedback.bar(this, getString(R.string.channel_sent, Channels.label(this, ch) + (sale.listingName?.let { " · $it" } ?: ""), sale.label, rs(sale.total)), ms = 3_500)
             print(sale, bill = false, parchi = true)
             return
         }

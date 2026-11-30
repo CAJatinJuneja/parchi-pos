@@ -108,6 +108,19 @@ data class Sale(
      * takeaway and delivery. Null on bills from before it was recorded; see [type].
      */
     val orderType: String? = null,
+    /**
+     * Packing charge on a Swiggy / Zomato order, rupees. The platform collects
+     * it from the customer and pays it on with the order; it is not in [total]
+     * (the food sale) but is in the expected payout ([Payouts]).
+     */
+    val packing: Double = 0.0,
+    /**
+     * Which of the outlet's restaurants on that platform took the order
+     * ([Payouts.Listing]: Scoops and Sips, Chaska Club…): its id, and its
+     * name as it was then, for the slip and for other phones.
+     */
+    val listing: String? = null,
+    val listingName: String? = null,
 ) {
     /** [orderType], or what an older bill must have been: a table bill was eaten in, a platform's order delivered. */
     val type: String? get() = orderType ?: OrderType.implied(this)

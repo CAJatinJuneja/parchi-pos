@@ -127,9 +127,32 @@ kitchen count them too.
   *Take Swiggy orders* / *Take Zomato orders*.
 - **On the till:** a row above the categories: **Counter · Swiggy · Zomato**.
   Pick the platform before or after adding items.
-  - Prices: each item and size can have its own platform price, set in the
-    portal's Menu. Items without one use the menu price. Lines already in
-    the order take the new prices when you switch.
+  - Prices: each item and size can have its own platform price. Items
+    without one use the menu price. Lines already in the order take the new
+    prices when you switch. Set them in any of these places:
+    - **Menu → Swiggy / Zomato prices:** every item in one list, by
+      category; one list per platform, or per restaurant when the outlet
+      is listed as several (a restaurant's blank price falls back to its
+      platform's). Tick *Same prices on …* to fill another list at once.
+      **Paste list** fills the boxes from lines of `Item name = price`
+      (names matched ignoring case, spaces and `&`/`and`); check them,
+      then Save.
+    - **One item:** tap it in the Menu and use the **Swiggy price** /
+      **Zomato price** boxes.
+    - **On Parchi Cloud:** the portal's Menu.
+    - Blank always means the menu price. The formats are:
+    - `290` for a single-price item; `Half 160 / Full 290` to price the
+      counter's sizes.
+    - **The platform's own sizes:** names the counter doesn't use, such as
+      `4 pcs 99 / 8 pcs 179` for momos sold as Half / Full at the counter.
+      On that platform the item offers those sizes instead.
+  - **Packing charge:** worked out from the packing rules as items are
+    added, and shown under the order. Example rules: Waffles ₹10 once per
+    order, Snacks ₹6 for each item; an order with 1 waffle and 2 snacks gets
+    ₹22. The cashier taps it to change it for that order, or to go back to
+    the rules. It is kept on the bill for the payout, outside the food total.
+  - **Discount:** enter the platform's promo on the order with **Discount**,
+    as for a counter bill.
   - The box under the order takes the platform's order number (optional).
   - **Send to kitchen** saves the order and prints the kitchen parchi only,
     with SWIGGY or ZOMATO and the order number on top. The platform gives
@@ -138,6 +161,62 @@ kitchen count them too.
 - **The day's figures:** platform orders count in sales and items sold, show
   as an *Online* tile and line in Sales and the share summary, and stay out
   of the cash in hand.
+
+### Payouts and reconciliation
+
+**Settings → Swiggy & Zomato payouts** (a manager's PIN on Parchi Cloud).
+
+- **Terms**, one set per platform, copied from its payout statement:
+  - commission %, and whether it is also charged on packing
+  - other fee % (Zomato's *payment mechanism fee*) and any fixed fee per order
+  - GST on commission and fees (18%)
+  - TDS %
+  - food GST %: enter 5 when platform prices include the 5% food GST the
+    platform pays under section 9(5). This is the case when the customer
+    sees *Taxes ₹0*; the platform takes back 5/105 of the order value.
+  - the share of discounts the restaurant pays
+  - the day the payout week starts, and how many days later the money
+    arrives
+- **Several restaurants on one platform** (one kitchen listed on Swiggy as
+  Scoops and Sips for waffles and shakes, and Chaska Club for snacks):
+  - Add each under **Restaurants…** on that platform's card, the main one
+    first.
+  - Each gets its own terms (copied from its own statement), its own
+    payout weeks and its own recorded payouts.
+  - The till shows one chip per restaurant (*Chaska Club / Swiggy*), the
+    bill keeps which one took the order, and the kitchen parchi prints its
+    name under SWIGGY so the right brand's box is used.
+  - Orders rung up before the restaurants were added count towards the
+    first one.
+  - Platform prices and packing rules stay shared: the two restaurants sell
+    different items.
+- **Packing charges**, the same on both platforms: one rule per category,
+  either once per order that has any of it or for each item. A blank
+  category means every item.
+- **The arithmetic**, worked out on each week's totals as the statement
+  does:
+  - order value = food at platform prices + packing − discounts
+  - payout = order value − commission − fees − GST on them − TDS − food GST
+- **Payout weeks**, newest first, each with:
+  - the orders it holds
+  - the expected payout
+  - the due date
+  - *Due*, *Not due*, or what was received and the difference
+- **Tap a week** for:
+  - its breakdown
+  - the order list, with each order's expected payout, to tick off against
+    the platform's
+  - **Share as CSV**
+  - **Record payout received**: amount, date, UTR, and the platform's own
+    adjustments (penalties, refunds, a deduction carried from another week;
+    minus for deductions). The difference is received − (expected +
+    adjustments).
+- **For example**, Zomato's week of 23–29 Nov 2026:
+  - Terms: 25% commission, 1.84% payment fee, 18% GST, 5% food GST.
+  - Net order value: ₹3,837.02.
+  - Expected: ₹959.26 + ₹70.60 in fees, ₹368.09 in tax, payout ₹2,439.07,
+    exactly as the statement shows.
+- Terms and recorded payouts are kept on this device, not synced yet.
 
 ## Expenses
 

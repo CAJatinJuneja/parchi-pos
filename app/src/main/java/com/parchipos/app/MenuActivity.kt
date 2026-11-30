@@ -31,6 +31,7 @@ class MenuActivity : ParchiActivity() {
         noItems = findViewById(R.id.noItems)
         findViewById<Button>(R.id.btnAdd).setOnClickListener { asManager { edit(null) } }
         findViewById<Button>(R.id.btnPaste).setOnClickListener { asManager { paste() } }
+        findViewById<Button>(R.id.btnPlatformPrices).setOnClickListener { asManager { pickPlatform() } }
         findViewById<Button>(R.id.btnReset).setOnClickListener { confirmReset() }
     }
 
@@ -59,6 +60,8 @@ class MenuActivity : ParchiActivity() {
         noItems.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         itemList.removeAllViews()
         for (id in listOf(R.id.btnAdd, R.id.btnPaste)) findViewById<View>(id).visibility = if (readOnly) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.btnPlatformPrices).visibility =
+            if (readOnly || items.isEmpty() || Channels.available(this).none { it != Channels.OTHER }) View.GONE else View.VISIBLE
         // The built-in board would replace the whole account's menu: only for a device of its own.
         findViewById<View>(R.id.btnReset).visibility = if (connected) View.GONE else View.VISIBLE
         findViewById<Button>(R.id.btnReset).setText(if (!connected && MenuBackups.list(this).isNotEmpty()) R.string.btn_restore_menu else R.string.btn_reset_menu)
@@ -149,6 +152,17 @@ class MenuActivity : ParchiActivity() {
             price.setText(Menu.formatPrice(existing))
             category.setText(existing.category)
         }
+        // Swiggy / Zomato prices, in the same format as the menu price: "290", or "Half 160 / Full 290".
+        val platformBoxes = Channels.available(this).associateWith { ch ->
+            val box = form.findViewById<LinearLayout>(R.id.itemPlatformPrices)
+            box.addView(TextView(this, null, 0, R.style.FieldLabel).apply { text = getString(R.string.label_platform_price, Channels.label(this@MenuActivity, ch)) })
+            EditText(this, null, 0, R.style.Field).apply {
+                hint = getString(R.string.hint_platform_price)
+                inputType = android.text.InputType.TYPE_CLASS_TEXT
+                if (existing != null) setText(Menu.formatPlatformPrice(existing, ch))
+                box.addView(this, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)))
+            }
+        }
 
         val builder = AlertDialog.Builder(this)
             .setTitle(if (existing == null) R.string.btn_add_item else R.string.edit_item)
@@ -167,17 +181,150 @@ class MenuActivity : ParchiActivity() {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val n = name.text.toString().trim()
             val p = Menu.parsePrice(price.text.toString())
+            // Blank is "same as the menu"; anything typed must read as a price or match the sizes.
+            val platform = platformBoxes.mapValues { (_, box) -> box.text.toString().trim().let { t -> if (t.isEmpty()) Menu.PlatformPrice.NONE else Menu.parsePlatformPrice(t, p?.second.orEmpty()) } }
+            val badPlatform = platform.entries.firstOrNull { it.value == null }
             when {
                 n.isEmpty() -> name.error = getString(R.string.err_name)
                 p == null -> price.error = getString(R.string.err_price_sizes)
+                badPlatform != null -> platformBoxes.getValue(badPlatform.key).error = getString(R.string.err_platform_price)
                 else -> {
                     dialog.dismiss()
-                    asManager { Menu.upsert(this, MenuItem(existing?.id ?: Menu.newId(), n, p.first, category.text.toString().trim(), p.second)) }
+                    asManager {
+                        val id = existing?.id ?: Menu.newId()
+                        Menu.upsert(this, MenuItem(id, n, p.first, category.text.toString().trim(), p.second))
+                        if (platform.isNotEmpty()) Menu.setPlatformPrices(this, id, platform.mapValues { it.value!! })
+                    }
                     render()
                 }
             }
         }
         name.requestFocus()
+    }
+
+    /** "Swiggy · Chaska Club", or "Zomato". */
+    private fun accountLabel(a: Payouts.Account) = Channels.label(this, a.channel) + (a.listing?.let { " · " + it.name } ?: "")
+
+    /** A price list per platform, or per restaurant on it when the outlet is listed as several. */
+    private fun pickPlatform() {
+        val accounts = Payouts.accounts(this, Channels.available(this).filter { it != Channels.OTHER })
+        if (accounts.size == 1) { platformPrices(accounts.single(), accounts); return }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.btn_platform_prices)
+            .setItems(accounts.map(::accountLabel).toTypedArray()) { _, i -> platformPrices(accounts[i], accounts) }
+            .show()
+    }
+
+    /** Lower-case letters and digits only: "Cheese & Corn Balls" matches "cheese and corn balls" closely enough. */
+    private fun nameKey(s: String) = s.lowercase(Locale.ROOT).replace("&", "and").filter { it.isLetterOrDigit() }
+
+    /**
+     * Every menu item with its price on [account] (a platform, or one of its
+     * restaurants), to fill in from the platform's menu in one sitting. Blank
+     * keeps the menu price (or, for a restaurant, its platform's); sizes as
+     * "Half 160 / Full 290", or the platform's own ("4 pcs 99 / 8 pcs 179").
+     * **Paste list** fills the boxes from lines of "Item name = price".
+     */
+    private fun platformPrices(account: Payouts.Account, accounts: List<Payouts.Account>) {
+        val key = account.key
+        val items = Menu.all(this)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(8)) }
+        box.addView(TextView(this).apply {
+            text = getString(R.string.platform_prices_help)
+            textSize = 13f
+            setTextColor(getColor(R.color.ink_faint))
+        })
+        // Copy each to another price list, when the shop charges the same there.
+        val other = accounts.firstOrNull { it.key != key }
+        val copy = other?.let { o ->
+            android.widget.CheckBox(this).apply {
+                text = getString(R.string.platform_prices_copy, accountLabel(o))
+                setTextColor(getColor(R.color.ink))
+                box.addView(this)
+            }
+        }
+        var lastCat: String? = null
+        val fields = items.associate { item ->
+            if (item.category != lastCat) {
+                lastCat = item.category
+                box.addView(TextView(this, null, 0, R.style.SectionLabel).apply { text = item.category.ifBlank { "—" }.uppercase(Locale.getDefault()); setPadding(0, dp(14), 0, 0) })
+            }
+            box.addView(TextView(this).apply {
+                text = item.name + "  ·  " + Menu.formatPrice(item)
+                textSize = 14f
+                setTextColor(getColor(R.color.ink))
+                setPadding(0, dp(8), 0, dp(2))
+            })
+            val f = EditText(this, null, 0, R.style.Field).apply {
+                hint = getString(R.string.platform_price_blank)
+                inputType = android.text.InputType.TYPE_CLASS_TEXT
+                setText(Menu.formatPlatformPrice(item, key))
+            }
+            box.addView(f, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(44)))
+            item.id to f
+        }
+        val scroll = android.widget.ScrollView(this).apply { addView(box) }
+        val d = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.title_platform_prices, accountLabel(account)))
+            .setView(scroll)
+            .setPositiveButton(R.string.btn_save, null)
+            .setNeutralButton(R.string.btn_paste_prices, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        d.show()
+        // Kept open: the pasted prices land in the boxes, to check before saving.
+        d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+            val input = EditText(this).apply {
+                hint = getString(R.string.paste_prices_hint)
+                minLines = 6
+                gravity = Gravity.TOP
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.btn_paste_prices)
+                .setView(LinearLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)) })
+                .setPositiveButton(R.string.btn_fill) { _, _ ->
+                    val byName = items.associateBy { nameKey(it.name) }
+                    var filled = 0
+                    val unknown = ArrayList<String>()
+                    for (raw in input.text.lines()) {
+                        val line = raw.trim()
+                        if (line.isEmpty() || line.startsWith("#")) continue
+                        val cut = line.indexOf('=').takeIf { it > 0 } ?: line.indexOf('\t').takeIf { it > 0 }
+                        if (cut == null) { unknown += line; continue }
+                        val item = byName[nameKey(line.substring(0, cut))]
+                        if (item == null) { unknown += line.substring(0, cut).trim(); continue }
+                        fields.getValue(item.id).setText(line.substring(cut + 1).trim())
+                        filled++
+                    }
+                    val msg = resources.getQuantityString(R.plurals.prices_filled, filled, filled) +
+                        if (unknown.isEmpty()) "" else "\n\n" + getString(R.string.prices_not_matched) + "\n" + unknown.joinToString("\n")
+                    AlertDialog.Builder(this).setMessage(msg).setPositiveButton(android.R.string.ok, null).show()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+        d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val parsed = HashMap<String, Menu.PlatformPrice>()
+            for (item in items) {
+                val f = fields.getValue(item.id)
+                val p = Menu.parsePlatformPrice(f.text.toString(), item.variants)
+                if (p == null) {
+                    f.error = getString(R.string.err_platform_price)
+                    f.requestFocus()
+                    scroll.post { scroll.smoothScrollTo(0, f.top - dp(60)) }
+                    return@setOnClickListener
+                }
+                // Only what changed is written, so untouched items stay as they were.
+                if (f.text.toString().trim() != Menu.formatPlatformPrice(item, key) || copy?.isChecked == true) parsed[item.id] = p
+            }
+            asManager {
+                for ((id, p) in parsed) Menu.setPlatformPrices(this, id, if (copy?.isChecked == true && other != null) mapOf(key to p, other.key to p) else mapOf(key to p))
+            }
+            d.dismiss()
+            Toast.makeText(this, resources.getQuantityString(R.plurals.platform_prices_saved, parsed.size, parsed.size, accountLabel(account)), Toast.LENGTH_LONG).show()
+            render()
+        }
     }
 
     private fun confirmDelete(item: MenuItem) {

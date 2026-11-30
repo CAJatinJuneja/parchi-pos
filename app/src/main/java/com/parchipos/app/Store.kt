@@ -483,6 +483,11 @@ internal object Bills {
         o.putOrRemove("channelOrderId", s.channelOrderId)
         // For the BOM's packing cost: the type picked, or the one a table / platform bill implies.
         o.putOrRemove("orderType", s.type)
+        // A platform order's packing charge, paise: paid on by the platform, outside the food total.
+        Protocol.paise(s.packing).let { if (it > 0) o.put("packing", it) else o.remove("packing") }
+        // Which of the outlet's restaurants on the platform took it (two Swiggy listings, one kitchen).
+        o.putOrRemove("listing", s.listing)
+        o.putOrRemove("listingName", s.listingName)
         o.put("customer", s.customer)
         o.putOrRemove("customerId", s.customerId)
         o.putOrRemove("invoiceNo", s.invoiceNo)
@@ -578,6 +583,9 @@ internal object Bills {
             channel = if (o.isNull("channel")) null else o.optString("channel").ifEmpty { null },
             channelOrderId = if (o.isNull("channelOrderId")) null else o.optString("channelOrderId").ifEmpty { null },
             orderType = o.optStringOrNull("orderType")?.takeIf { it in OrderType.ALL },
+            packing = Protocol.rupees(o.optLong("packing", 0)),
+            listing = o.optStringOrNull("listing"),
+            listingName = o.optStringOrNull("listingName"),
         )
     }
 }

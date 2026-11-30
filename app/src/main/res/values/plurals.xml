@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Counts people read: "1 item", "3 items". -->
 <resources>
+    <plurals name="prices_filled">
+        <item quantity="one">%1$d price filled in. Check it, then Save.</item>
+        <item quantity="other">%1$d prices filled in. Check them, then Save.</item>
+    </plurals>
+    <plurals name="platform_prices_saved">
+        <item quantity="one">%1$d %2$s price saved</item>
+        <item quantity="other">%1$d %2$s prices saved</item>
+    </plurals>
+    <plurals name="n_orders">
+        <item quantity="one">%1$d order</item>
+        <item quantity="other">%1$d orders</item>
+    </plurals>
+    <plurals name="weeks_awaiting">
+        <item quantity="one">due and not received yet, %1$d week</item>
+        <item quantity="other">due and not received yet, %1$d weeks</item>
+    </plurals>
     <plurals name="n_entries">
         <item quantity="one">%1$d entry</item>
         <item quantity="other">%1$d entries</item>

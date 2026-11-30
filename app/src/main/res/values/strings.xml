@@ -562,4 +562,101 @@
     <string name="btn_void_wastage">Void entry</string>
     <string name="wastage_void_prompt">Void this wastage entry? It stays listed, struck through. Why?</string>
     <string name="wastage_voided">Wastage entry voided</string>
+
+    <!-- Swiggy / Zomato: platform prices, packing, payout reconciliation -->
+    <string name="label_platform_price">%1$s price (blank = menu price)</string>
+    <string name="hint_platform_price">290 · Half 160 / Full 290 · or own sizes: 4 pcs 160 / 8 pcs 290</string>
+    <string name="err_platform_price">Enter a price, or sizes as Name price / Name price. An item with sizes needs them named.</string>
+    <string name="packing_line">Packing %1$s (from the packing rules) · tap to change</string>
+    <string name="packing_line_edited">Packing %1$s (set by hand) · tap to change</string>
+    <string name="btn_packing_auto">Use the rules</string>
+    <string name="packing_title">Packing charge on this order (₹)</string>
+    <string name="btn_payouts">Swiggy &amp; Zomato payouts</string>
+    <string name="btn_payouts_hint">Commission, packing and payout terms, and each week\'s payout checked against what arrived.</string>
+    <string name="title_payouts">Swiggy &amp; Zomato payouts</string>
+    <string name="section_payout_terms">TERMS</string>
+    <string name="section_payout_status">DUE, NOT RECEIVED</string>
+    <string name="section_payout_weeks">PAYOUT WEEKS</string>
+    <string name="btn_edit_terms">Edit terms</string>
+    <string name="terms_commission">Commission %1$s + %2$s GST on it</string>
+    <string name="terms_not_on_packing">(not on packing)</string>
+    <string name="terms_fees">Other fees %1$s + %2$s per order</string>
+    <string name="terms_tds">TDS %1$s</string>
+    <string name="terms_discount_share">Restaurant pays %1$s of discounts</string>
+    <string name="terms_cycle">Weeks start %1$s, paid %2$d days later</string>
+    <string name="payout_total_difference">Received vs expected, all recorded weeks: %1$s</string>
+    <string name="no_platform_orders">No %1$s orders yet.</string>
+    <string name="payout_expected">expected %1$s</string>
+    <string name="payout_due_on">due %1$s</string>
+    <string name="payout_received_short">Got %1$s</string>
+    <string name="payout_status_due">Due</string>
+    <string name="payout_status_not_due">Not due</string>
+    <string name="payout_exact">exact</string>
+    <string name="payout_line_food">Food (platform prices): %1$s</string>
+    <string name="payout_line_packing">+ Packing: %1$s</string>
+    <string name="payout_line_discount">− Discounts (restaurant share): %1$s</string>
+    <string name="payout_line_gross">= Order value: %1$s</string>
+    <string name="payout_line_commission">− Commission: %1$s</string>
+    <string name="payout_line_fees">− Other fees: %1$s</string>
+    <string name="payout_line_gst">− GST on commission and fees: %1$s</string>
+    <string name="payout_line_tds">− TDS: %1$s</string>
+    <string name="payout_line_expected">Expected payout: %1$s</string>
+    <string name="payout_line_received">Received %1$s on %2$s</string>
+    <string name="payout_line_difference">Difference: %1$s</string>
+    <string name="btn_record_payout">Record payout received</string>
+    <string name="btn_edit_payout">Change payout received</string>
+    <string name="btn_clear_payout">Remove payout record</string>
+    <string name="btn_payout_orders">Orders (%1$d)</string>
+    <string name="btn_share_payout_csv">Share as CSV</string>
+    <string name="payout_order_line">Food %1$s + packing %2$s − disc %3$s − cut %4$s = %5$s</string>
+    <string name="title_record_payout">%1$s payout · %2$s</string>
+    <string name="payout_received_on">Received on %1$s</string>
+    <string name="payout_ref_hint">UTR / reference (optional)</string>
+    <string name="payout_matches">Payout matches</string>
+    <string name="payout_mismatch">Payout differs from expected by %1$s</string>
+    <string name="title_terms">%1$s terms</string>
+    <string name="terms_label_commission">Commission (%)</string>
+    <string name="terms_label_on_packing">Commission also charged on packing</string>
+    <string name="terms_label_gst">GST on commission and fees (%)</string>
+    <string name="terms_label_fee_pct">Other fee, % of order value (payment collection etc.)</string>
+    <string name="terms_label_fee_fixed">Other fee, ₹ per order</string>
+    <string name="terms_label_tds">TDS held back (%)</string>
+    <string name="terms_label_discount_share">Share of discounts the restaurant pays (%)</string>
+    <string name="terms_label_week_start">Payout week starts on</string>
+    <string name="terms_label_after_days">Payout arrives this many days after the week starts</string>
+    <string name="terms_help">Order value = food at platform prices + packing − the restaurant\'s share of discounts. Payout = order value − commission − fees − 18% GST on them − TDS − food GST. Food GST: when your platform prices include the 5% GST the platform pays under section 9(5) (customer sees Taxes ₹0), enter 5; it takes back 5/105 of the order value. Copy the rates from your payout statement: on Zomato, Base service fee = commission, Payment mechanism fee = other fee %.</string>
+    <string name="err_terms_value">Enter a number in range</string>
+    <string name="terms_label_food_gst">Food GST taken from GST-inclusive prices, section 9(5) (%)</string>
+    <string name="terms_food_gst">Food GST %1$s taken from inclusive prices</string>
+    <string name="payout_line_food_gst">− Food GST (9(5), from inclusive prices): %1$s</string>
+    <string name="label_adjustment">Adjustments in this payout (₹, minus for deductions)</string>
+    <string name="payout_line_adjustment">Platform adjustments: %1$s</string>
+    <string name="section_listings">RESTAURANTS ON %1$s</string>
+    <string name="section_payout_terms_of">TERMS · %1$s</string>
+    <string name="listings_none">Listed on %1$s as one restaurant. If you are listed as two or more (say one for waffles and shakes, one for snacks), add each here: each gets its own terms and payouts, and the till asks which one an order came to.</string>
+    <string name="btn_manage_listings">Restaurants…</string>
+    <string name="btn_add_listing">+ Add a restaurant</string>
+    <string name="title_edit_listing">Restaurant</string>
+    <string name="listing_name_hint">Name as listed, e.g. Chaska Club</string>
+    <string name="listing_first_hint">Add each restaurant you are listed as, the main one first: orders rung up before this count towards it.</string>
+    <string name="btn_paste_prices">Paste list</string>
+    <string name="paste_prices_hint">One item per line:\nNutella Waffle = 1 Slice 99 / 2 Slices 179\nVeg Maggi = 70</string>
+    <string name="btn_fill">Fill in</string>
+    <string name="prices_not_matched">Not on the menu (check the name):</string>
+    <string name="section_packing">PACKING CHARGES (SWIGGY &amp; ZOMATO)</string>
+    <string name="packing_none">No packing charges yet. Add one per category: for example Waffles ₹10 once per order, Snacks ₹6 for each item.</string>
+    <string name="packing_every_item">Every item</string>
+    <string name="packing_per_item">%1$s each item</string>
+    <string name="packing_per_order">%1$s per order</string>
+    <string name="btn_add_packing">+ Add packing charge</string>
+    <string name="title_edit_packing">Packing charge</string>
+    <string name="packing_label_category">Category (blank = every item)</string>
+    <string name="packing_label_amount">Amount (₹)</string>
+    <string name="packing_choice_order">Once per order that has any</string>
+    <string name="packing_choice_item">For each item</string>
+    <string name="btn_platform_prices">Swiggy / Zomato prices</string>
+    <string name="title_platform_prices">%1$s prices</string>
+    <string name="platform_prices_help">Type each item\'s price as it is on the platform. Blank = the menu price. Sizes: Half 160 / Full 290. The platform\'s own sizes: 4 pcs 99 / 8 pcs 179.</string>
+    <string name="platform_prices_copy">Same prices on %1$s</string>
+    <string name="platform_price_blank">Menu price</string>
 </resources>
