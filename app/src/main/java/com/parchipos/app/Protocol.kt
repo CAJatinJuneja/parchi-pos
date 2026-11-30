@@ -28,8 +28,9 @@ object Protocol {
             // A table bill is printed first and settled when the guest pays: settling is a payment edit.
             "payment" to listOf("payment", "customerId", "customer", "settledAt", "channel", "channelOrderId"),
             "date" to listOf("day", "time", "billNo", "token", "invoiceNo"),
+            // orderType is corrected from Sales as a content edit; packing and the listing come with a platform order's lines.
             "content" to listOf("lines", "discount", "discountReason", "approvals", "letter", "deviceId", "origin",
-                "orderId", "table", "roundIds", "covers", "serviceChargePct"),
+                "orderId", "table", "roundIds", "covers", "serviceChargePct", "orderType", "packing", "listing", "listingName"),
         ),
         "receipt" to linkedMapOf(
             "void" to listOf("voided", "voidReason"),

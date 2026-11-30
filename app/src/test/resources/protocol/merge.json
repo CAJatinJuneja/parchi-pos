@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "about": "merge(kind, a, b) must equal `expected`, and merge(kind, b, a) must too. Only updatedAt, fieldTimes and data are compared.",
   "cases": [
     {
@@ -614,6 +614,155 @@
             "bill_1"
           ],
           "mergedInto": "ord_6"
+        }
+      }
+    },
+    {
+      "name": "a bill's type corrected on one device, its payment changed on another: both survive",
+      "kind": "bill",
+      "a": {
+        "updatedAt": 2000,
+        "byDevice": "dev_A",
+        "fieldTimes": {
+          "void": 1000,
+          "payment": 1000,
+          "date": 1000,
+          "content": 2000
+        },
+        "data": {
+          "billNo": "261130-A021",
+          "token": 21,
+          "letter": "A",
+          "day": "20261130",
+          "time": 1000,
+          "lines": [
+            {
+              "name": "Veg Momos (Half)",
+              "price": 4000,
+              "qty": 2
+            }
+          ],
+          "voided": false,
+          "payment": "CASH",
+          "orderType": "DINE_IN"
+        }
+      },
+      "b": {
+        "updatedAt": 3000,
+        "byDevice": "dev_B",
+        "fieldTimes": {
+          "void": 1000,
+          "payment": 3000,
+          "date": 1000,
+          "content": 1000
+        },
+        "data": {
+          "billNo": "261130-A021",
+          "token": 21,
+          "letter": "A",
+          "day": "20261130",
+          "time": 1000,
+          "lines": [
+            {
+              "name": "Veg Momos (Half)",
+              "price": 4000,
+              "qty": 2
+            }
+          ],
+          "voided": false,
+          "payment": "UPI",
+          "orderType": "TAKEAWAY"
+        }
+      },
+      "expected": {
+        "updatedAt": 3000,
+        "fieldTimes": {
+          "void": 1000,
+          "payment": 3000,
+          "date": 1000,
+          "content": 2000
+        },
+        "data": {
+          "billNo": "261130-A021",
+          "token": 21,
+          "letter": "A",
+          "day": "20261130",
+          "time": 1000,
+          "lines": [
+            {
+              "name": "Veg Momos (Half)",
+              "price": 4000,
+              "qty": 2
+            }
+          ],
+          "voided": false,
+          "payment": "UPI",
+          "orderType": "DINE_IN"
+        }
+      }
+    },
+    {
+      "name": "wastage voided on one device while another still has it: the void survives",
+      "kind": "wastage",
+      "a": {
+        "updatedAt": 2000,
+        "byDevice": "dev_B",
+        "fieldTimes": {
+          "void": 2000,
+          "content": 1000
+        },
+        "data": {
+          "day": "20261130",
+          "time": 1000,
+          "deviceId": "dev_A",
+          "origin": "Counter",
+          "item": "Milk",
+          "material": true,
+          "qty": 1.5,
+          "unit": "ltr",
+          "reason": "EXPIRED",
+          "voided": true,
+          "voidReason": "counted twice"
+        }
+      },
+      "b": {
+        "updatedAt": 1000,
+        "byDevice": "dev_A",
+        "fieldTimes": {
+          "void": 1000,
+          "content": 1000
+        },
+        "data": {
+          "day": "20261130",
+          "time": 1000,
+          "deviceId": "dev_A",
+          "origin": "Counter",
+          "item": "Milk",
+          "material": true,
+          "qty": 1.5,
+          "unit": "ltr",
+          "reason": "EXPIRED",
+          "voided": false
+        }
+      },
+      "expected": {
+        "updatedAt": 2000,
+        "fieldTimes": {
+          "void": 2000,
+          "content": 1000
+        },
+        "data": {
+          "day": "20261130",
+          "time": 1000,
+          "deviceId": "dev_A",
+          "origin": "Counter",
+          "item": "Milk",
+          "material": true,
+          "qty": 1.5,
+          "unit": "ltr",
+          "reason": "EXPIRED",
+          "voided": true,
+          "voidReason": "counted twice"
         }
       }
     }
