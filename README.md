@@ -298,6 +298,14 @@ Food or stock thrown away: spoiled, burnt, dropped or sent back.
   expenses, entries are never edited, and the same till rules decide who may
   record (*Record an expense*) and void (*Void an expense*).
 - The **shared summary** lists the day's wastage.
+- **Export wastage (CSV)** saves the whole register as `wastage-<date>.csv`, one
+  row per entry, with these columns:
+  - date, time, name, material (yes/no), qty, unit, reason, note
+  - status (OK / VOID), void reason
+  - item id, variant, phone, id
+
+  It has no `bill_id` column, so a dashboard can tell it from a sales export,
+  and the `id` lets it drop repeats when several exports are loaded.
 - Each entry syncs as a `wastage` record (item, itemId, variant, material,
   qty, unit, reason, note), voided like an expense. A device that isn't
   connected keeps its own and uploads them when it connects.
@@ -323,9 +331,18 @@ Food or stock thrown away: spoiled, burnt, dropped or sent back.
 - **Share summary** sends a plain-text summary to WhatsApp or similar.
 - **Export day** and **Export all sales** save a CSV through the system's
   Save dialog, so you can put it in Downloads or Drive. The CSV has one row
-  per item line: date, time, token, bill id, customer, payment, status, void
-  reason, item, qty, rate, amount, bill discount, discount reason and bill
-  total.
+  per item line, with these columns:
+  - date, time, token, bill id, customer, payment, status, void reason
+  - item, qty, rate, amount
+  - bill discount, discount reason, bill total
+  - `order_type`
+  - for Swiggy / Zomato orders:
+    - `channel` (Swiggy, Zomato)
+    - `channel_order_id` (the platform's order number)
+    - `listing_name` (which of the outlet's restaurants on it)
+    - `packing` (the packing charge the platform pays on)
+
+  These last four are blank on counter bills.
 
 ## Parchi Cloud
 

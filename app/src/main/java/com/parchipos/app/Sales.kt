@@ -317,7 +317,7 @@ object Sales {
     fun toCsv(sales: List<Sale>): String {
         val date = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val time = SimpleDateFormat("HH:mm", Locale.US)
-        val sb = StringBuilder("date,time,token,bill_id,phone,customer,payment,status,void_reason,item,note,qty,rate,amount,bill_discount,discount_reason,bill_total,order_type\n")
+        val sb = StringBuilder("date,time,token,bill_id,phone,customer,payment,status,void_reason,item,note,qty,rate,amount,bill_discount,discount_reason,bill_total,order_type,channel,channel_order_id,listing_name,packing\n")
         for (s in sales) {
             val d = Date(s.time)
             for (l in s.lines) {
@@ -326,14 +326,25 @@ object Sales {
                     if (s.voided) "VOID" else "OK", s.voidReason,
                     l.name, l.note, l.qty.toString(), money(l.price), money(l.amount),
                     money(s.discount), s.discountReason, money(s.total), s.type ?: "",
+                    // Swiggy / Zomato orders: which platform and restaurant, its order number, the packing it paid on.
+                    // Blank on counter bills, so a reader can tell platform orders by a channel being there.
+                    channelName(s.channel), s.channelOrderId ?: "", s.listingName ?: "", if (s.packing > 0) money(s.packing) else "",
                 ).joinToString(",") { csvCell(it) }).append('\n')
             }
         }
         return sb.toString()
     }
 
+    /** "Swiggy", "Zomato", "Other online"; blank for the counter. Plain English, as a spreadsheet shows it. */
+    fun channelName(ch: String?): String = when (ch) {
+        null, "" -> ""
+        Channels.SWIGGY -> "Swiggy"
+        Channels.ZOMATO -> "Zomato"
+        else -> "Other online"
+    }
+
     fun money(n: Double): String = String.format(Locale.US, "%.2f", n)
 
-    private fun csvCell(s: String): String =
+    internal fun csvCell(s: String): String =
         if (s.any { it == ',' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
 }

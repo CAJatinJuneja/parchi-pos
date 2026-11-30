@@ -81,6 +81,12 @@ class SalesActivity : ParchiActivity() {
         findViewById<Button>(R.id.btnExportAll).setOnClickListener {
             export(Sales.toCsv(Sales.all(this)), "sales-all-${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}.csv")
         }
+        // Every wastage entry, voided ones marked, for the dashboard to cost: wastage-<date>.csv.
+        findViewById<Button>(R.id.btnExportWastage).setOnClickListener {
+            val all = Wastage.all(this)
+            if (all.isEmpty()) toast(getString(R.string.wastage_export_none))
+            else export(Wastage.toCsv(all), "wastage-${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}.csv")
+        }
     }
 
     /** What [load] last showed; a sync that brought nothing new leaves the screen alone. */
