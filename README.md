@@ -225,6 +225,9 @@ From then on:
   connection to the account (from 0.9.0).
   - **What travels at once:** a bill, a void, a payment, a table round, a menu
     change, from any device or the portal, shows everywhere in under a second.
+  - **Screens left open update themselves:** the till, Tables, an order, Sales,
+    Dues and the Menu redraw as something arrives (Sales, Dues and Menu from
+    0.12.1). A sync that brings nothing new leaves the screen alone.
   - **Without the connection** (a poor network, or a minute after Parchi
     closes), it syncs every 10 seconds and right after every change, as before.
   - **Bills still waiting when the app closes** go as soon as there is network.
