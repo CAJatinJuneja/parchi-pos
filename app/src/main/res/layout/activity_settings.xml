@@ -102,7 +102,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:textColor="@color/ink"
-                    android:textSize="15sp" />
+                    android:textSize="@dimen/type_title" />
 
                 <Button
                     android:id="@+id/billBtChoose"
@@ -113,7 +113,7 @@
                     android:text="@string/btn_bt_choose"
                     android:textAllCaps="false"
                     android:textColor="@color/ink"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/type_body" />
             </LinearLayout>
 
             <TextView style="@style/FieldLabel" android:text="@string/label_paper" />
@@ -150,7 +150,7 @@
                 android:text="@string/btn_test_bill"
                 android:textAllCaps="false"
                 android:textColor="@color/ink"
-                android:textSize="15sp" />
+                android:textSize="@dimen/type_title" />
 
             <CheckBox
                 android:id="@+id/printParchi"
@@ -160,7 +160,7 @@
                 android:minHeight="44dp"
                 android:text="@string/label_print_parchi"
                 android:textColor="@color/ink"
-                android:textSize="14sp" />
+                android:textSize="@dimen/type_body" />
 
             <!-- Kitchen printer: hidden while no parchi is printed. -->
             <LinearLayout
@@ -249,7 +249,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:textColor="@color/ink"
-                    android:textSize="15sp" />
+                    android:textSize="@dimen/type_title" />
 
                 <Button
                     android:id="@+id/kitchenBtChoose"
@@ -260,7 +260,7 @@
                     android:text="@string/btn_bt_choose"
                     android:textAllCaps="false"
                     android:textColor="@color/ink"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/type_body" />
             </LinearLayout>
 
                 <LinearLayout
@@ -303,7 +303,7 @@
                 android:text="@string/btn_test_kitchen"
                 android:textAllCaps="false"
                 android:textColor="@color/ink"
-                android:textSize="15sp" />
+                android:textSize="@dimen/type_title" />
             </LinearLayout>
 
             <CheckBox
@@ -313,7 +313,7 @@
                 android:minHeight="44dp"
                 android:text="@string/label_small_print"
                 android:textColor="@color/ink"
-                android:textSize="14sp" />
+                android:textSize="@dimen/type_body" />
 
             <CheckBox
                 android:id="@+id/printBrand"
@@ -322,7 +322,7 @@
                 android:minHeight="44dp"
                 android:text="@string/label_print_brand"
                 android:textColor="@color/ink"
-                android:textSize="14sp" />
+                android:textSize="@dimen/type_body" />
 
             <!-- Always on white: it is a picture of the paper. -->
             <ImageView
@@ -342,7 +342,7 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/hint_test"
                 android:textColor="@color/ink_faint"
-                android:textSize="12sp" />
+                android:textSize="@dimen/type_label" />
         </LinearLayout>
 
         <!-- ── What the bill says ─────────────────────────────── -->
@@ -361,7 +361,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="@color/accent"
-                android:textSize="13sp"
+                android:textSize="@dimen/type_meta"
                 android:visibility="gone" />
 
             <TextView style="@style/FieldLabel" android:text="@string/label_shop_name" />
@@ -418,7 +418,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="@color/ink_soft"
-                android:textSize="14sp" />
+                android:textSize="@dimen/type_body" />
 
             <Button
                 android:id="@+id/btnOpenCloud"
@@ -429,7 +429,7 @@
                 android:text="@string/btn_open_cloud"
                 android:textAllCaps="false"
                 android:textColor="@color/ink"
-                android:textSize="14sp" />
+                android:textSize="@dimen/type_body" />
         </LinearLayout>
 
         <!-- ── Cloud sync (IceCreamOS), until a phone moves to Parchi Cloud ── -->
@@ -465,7 +465,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:textColor="@color/ink_soft"
-                android:textSize="13sp" />
+                android:textSize="@dimen/type_meta" />
 
             <Button
                 android:id="@+id/btnSyncNow"
@@ -476,7 +476,7 @@
                 android:text="@string/btn_sync_now"
                 android:textAllCaps="false"
                 android:textColor="@color/ink"
-                android:textSize="13sp" />
+                android:textSize="@dimen/type_meta" />
         </LinearLayout>
 
         <Button
@@ -488,7 +488,7 @@
             android:text="@string/btn_save"
             android:textAllCaps="false"
             android:textColor="@color/on_accent"
-            android:textSize="15sp"
+            android:textSize="@dimen/type_title"
             android:textStyle="bold" />
 
         <!-- ── On the till ─────────────────────────────────────── -->
@@ -510,7 +510,7 @@
                 android:minHeight="48dp"
                 android:text="@string/sale_sound"
                 android:textColor="@color/ink"
-                android:textSize="15sp" />
+                android:textSize="@dimen/type_title" />
         </LinearLayout>
 
         <!-- ── Activity ───────────────────────────────────────── -->
@@ -531,7 +531,7 @@
                 android:fontFamily="@font/plex_mono"
                 android:maxLines="40"
                 android:textColor="@color/ink_soft"
-                android:textSize="11sp" />
+                android:textSize="@dimen/type_pill" />
 
             <Button
                 android:id="@+id/btnCopyLog"
@@ -542,7 +542,7 @@
                 android:text="@string/btn_copy_log"
                 android:textAllCaps="false"
                 android:textColor="@color/ink"
-                android:textSize="13sp" />
+                android:textSize="@dimen/type_meta" />
         </LinearLayout>
 
         <Button
@@ -554,7 +554,7 @@
             android:text="@string/btn_check_update"
             android:textAllCaps="false"
             android:textColor="@color/ink"
-            android:textSize="14sp" />
+            android:textSize="@dimen/type_body" />
 
         <TextView
             android:id="@+id/versionText"
@@ -564,6 +564,6 @@
             android:layout_marginBottom="8dp"
             android:gravity="center"
             android:textColor="@color/ink_faint"
-            android:textSize="12sp" />
+            android:textSize="@dimen/type_label" />
     </LinearLayout>
 </ScrollView>

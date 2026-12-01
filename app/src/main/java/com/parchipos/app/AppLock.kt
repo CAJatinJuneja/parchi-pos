@@ -111,7 +111,7 @@ class LockActivity : Activity() {
         })
         col.addView(TextView(this).apply {
             text = getString(R.string.lock_title)
-            textSize = 15f
+            Type.size(this, Type.Role.TITLE)
             gravity = Gravity.CENTER
             setTextColor(getColor(R.color.ink_soft))
             setPadding(0, dp(6), 0, dp(32))
@@ -130,7 +130,7 @@ class LockActivity : Activity() {
         }
         col.addView(input, LinearLayout.LayoutParams(dp(260), LinearLayout.LayoutParams.WRAP_CONTENT))
         status = TextView(this).apply {
-            textSize = 14f
+            Type.size(this, Type.Role.BODY)
             gravity = Gravity.CENTER
             setTextColor(getColor(R.color.danger))
             setPadding(0, dp(10), 0, dp(10))
@@ -139,7 +139,7 @@ class LockActivity : Activity() {
         unlock = Button(this).apply {
             text = getString(R.string.btn_unlock)
             isAllCaps = false
-            textSize = 16f
+            Type.size(this, Type.Role.AMOUNT)
             setTextColor(getColor(R.color.on_accent))
             setBackgroundResource(R.drawable.btn_primary)
             setOnClickListener { submit() }
@@ -147,7 +147,7 @@ class LockActivity : Activity() {
         col.addView(unlock, LinearLayout.LayoutParams(dp(260), dp(52)))
         col.addView(TextView(this).apply {
             text = getString(if (Manager.hasStaffPin(this@LockActivity)) R.string.lock_hint else R.string.lock_hint_no_staff_pin)
-            textSize = 13f
+            Type.size(this, Type.Role.META)
             gravity = Gravity.CENTER
             setTextColor(getColor(R.color.ink_faint))
             setPadding(0, dp(28), 0, 0)

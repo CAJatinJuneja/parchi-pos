@@ -47,14 +47,14 @@ object Feedback {
         }
         row.addView(TextView(a).apply {
             text = message
-            textSize = 15f
+            Type.size(this, Type.Role.TITLE)
             setTextColor(a.getColor(R.color.bg))
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val popup = PopupWindow(row, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, false)
         if (action != null && onAction != null) {
             row.addView(TextView(a).apply {
                 text = action
-                textSize = 15f
+                Type.size(this, Type.Role.TITLE)
                 setTypeface(Fonts.sans(a), android.graphics.Typeface.BOLD)
                 setTextColor(a.getColor(R.color.accent_soft))
                 setPadding(dp(16), dp(8), dp(12), dp(8))

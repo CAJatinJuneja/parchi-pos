@@ -128,7 +128,7 @@ class SettingsActivity : ParchiActivity() {
         findViewById<LinearLayout>(R.id.tillCard).apply {
             addView(TextView(this@SettingsActivity).apply {
                 text = getString(R.string.counter_default_type)
-                textSize = 15f
+                Type.size(this, Type.Role.TITLE)
                 setTextColor(getColor(R.color.ink))
                 setPadding(0, dp(10), 0, dp(4))
             })
@@ -137,7 +137,7 @@ class SettingsActivity : ParchiActivity() {
                 group.addView(android.widget.RadioButton(this@SettingsActivity).apply {
                     id = View.generateViewId()
                     text = OrderType.label(this@SettingsActivity, t)
-                    textSize = 15f
+                    Type.size(this, Type.Role.TITLE)
                     setTextColor(getColor(R.color.ink))
                     isChecked = OrderType.counterDefault(this@SettingsActivity) == t
                     setOnCheckedChangeListener { _, on -> if (on) OrderType.setCounterDefault(this@SettingsActivity, t) }
@@ -146,7 +146,7 @@ class SettingsActivity : ParchiActivity() {
             addView(group)
             addView(TextView(this@SettingsActivity).apply {
                 text = getString(R.string.counter_default_type_hint)
-                textSize = 13f
+                Type.size(this, Type.Role.META)
                 setTextColor(getColor(R.color.ink_faint))
                 setPadding(0, 0, 0, dp(6))
             })
@@ -158,7 +158,7 @@ class SettingsActivity : ParchiActivity() {
                 val name = Channels.label(this, ch)
                 card.addView(CheckBox(this).apply {
                     text = getString(R.string.take_channel, name)
-                    textSize = 15f
+                    Type.size(this, Type.Role.TITLE)
                     minHeight = dp(48)
                     setTextColor(getColor(R.color.ink))
                     isChecked = ch in Channels.available(this@SettingsActivity)
@@ -169,7 +169,7 @@ class SettingsActivity : ParchiActivity() {
                 })
                 card.addView(TextView(this).apply {
                     text = getString(R.string.take_channel_hint, name)
-                    textSize = 13f
+                    Type.size(this, Type.Role.META)
                     setTextColor(getColor(R.color.ink_faint))
                     setPadding(dp(32), 0, 0, dp(6))
                 })
@@ -180,7 +180,7 @@ class SettingsActivity : ParchiActivity() {
             addView(Button(this@SettingsActivity).apply {
                 text = getString(R.string.btn_payouts)
                 isAllCaps = false
-                textSize = 15f
+                Type.size(this, Type.Role.TITLE)
                 setTextColor(getColor(R.color.ink))
                 setBackgroundResource(R.drawable.btn_secondary)
                 setOnClickListener {
@@ -190,7 +190,7 @@ class SettingsActivity : ParchiActivity() {
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
             addView(TextView(this@SettingsActivity).apply {
                 text = getString(R.string.btn_payouts_hint)
-                textSize = 13f
+                Type.size(this, Type.Role.META)
                 setTextColor(getColor(R.color.ink_faint))
                 setPadding(0, dp(4), 0, dp(6))
             })
@@ -228,7 +228,7 @@ class SettingsActivity : ParchiActivity() {
         cards.forEach { (card, label) ->
             bar.addView(TextView(this).apply {
                 text = label
-                textSize = 14f
+                Type.size(this, Type.Role.BODY)
                 gravity = android.view.Gravity.CENTER
                 setPadding(dp(14), 0, dp(14), 0)
                 setTextColor(getColor(R.color.ink))
@@ -546,7 +546,7 @@ class SettingsActivity : ParchiActivity() {
     private fun findPrinter(kitchen: Boolean) {
         val pad = dp(24)
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, dp(8), pad, 0) }
-        val status = TextView(this).apply { textSize = 15f; setTextColor(getColor(R.color.ink_soft)) }
+        val status = TextView(this).apply { Type.size(this, Type.Role.TITLE); setTextColor(getColor(R.color.ink_soft)) }
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         box.addView(status)
         box.addView(list)
@@ -562,7 +562,7 @@ class SettingsActivity : ParchiActivity() {
                     list.addView(Button(this).apply {
                         text = getString(R.string.find_found_one, host)
                         isAllCaps = false
-                        textSize = 16f
+                        Type.size(this, Type.Role.AMOUNT)
                         setTextColor(getColor(R.color.ink))
                         setBackgroundResource(R.drawable.tile)
                         setOnClickListener {

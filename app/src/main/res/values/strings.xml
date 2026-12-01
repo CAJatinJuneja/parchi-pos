@@ -91,7 +91,6 @@
     <string name="restore_bill">Restore bill</string>
     <string name="change_date">Change date</string>
     <string name="not_synced">↑ not synced</string>
-    <string name="day_split_phones">This device %1$s · other devices %2$s</string>
     <string name="sync_letter">This device prints tokens as %1$s1, %1$s2, …</string>
     <string name="label_sync">Cloud sync · IceCreamOS</string>
     <string name="label_sync_key">This device\'s key</string>
@@ -202,8 +201,6 @@
     <string name="change_payment_any">Change payment (Cash / UPI / Credit)</string>
     <string name="change_payment_title">Token %1$s paid by</string>
     <string name="day_credit">On credit %1$s</string>
-    <string name="day_discount">Discounts given %1$s</string>
-    <string name="day_collected">Dues collected · Cash %1$s · UPI %2$s</string>
     <string name="title_ledger">Dues (credit)</string>
     <string name="section_accounts">CUSTOMERS</string>
     <string name="section_statement">STATEMENT</string>
@@ -423,7 +420,6 @@
     <string name="not_settled">Not settled</string>
     <string name="settle_bill">Settle this bill</string>
     <string name="day_unsettled">Not settled yet: %1$s (%2$d)</string>
-    <string name="day_service_charge">Service charge: %1$s</string>
 
     <!-- UX "now" pass -->
     <string name="section_till">On the till</string>
@@ -454,7 +450,6 @@
     <string name="channel_sent">%1$s order · token %2$s · %3$s · to the kitchen</string>
     <string name="channel_prices_now">Prices changed to %1$s\'s</string>
     <string name="pay_tile_online">Online</string>
-    <string name="day_online">Online: %1$s (paid by the platform)</string>
     <string name="take_channel">Take %1$s orders</string>
     <string name="take_channel_hint">Shows a %1$s button on the till. The kitchen parchi prints, not the bill, and the sale stays out of the cash in hand.</string>
     <string name="pair_err_unknown">That code isn\'t right. Check the 8 letters and numbers, or ask the owner for a new code (portal → Devices → Add a device).</string>
@@ -517,8 +512,18 @@
     <string name="expense_void_prompt">Why void this expense? It stays in the records and leaves the day\'s totals.</string>
     <string name="expense_voided">Expense voided</string>
     <string name="expense_never_edited">Expenses aren\'t edited: a wrong one is voided and recorded again.</string>
-    <string name="day_cash_in_hand">Cash in hand %1$s</string>
-    <string name="day_after_expenses">Spent %1$s · sales after expenses %2$s</string>
+    <!-- The day's summary rows in Sales: a label, its figure on the right. -->
+    <string name="sum_cash_in_hand">Cash in hand</string>
+    <string name="sum_spent">Spent</string>
+    <string name="sum_after_expenses">Sales after expenses</string>
+    <string name="sum_type">%1$s (%2$d)</string>
+    <string name="sum_platform">%1$s · paid by the platform</string>
+    <string name="sum_service_charge">Service charge</string>
+    <string name="sum_discounts">Discounts given</string>
+    <string name="sum_collected">Dues collected</string>
+    <string name="sum_collected_value">Cash %1$s · UPI %2$s</string>
+    <string name="sum_this_device">This device</string>
+    <string name="sum_other_devices">Other devices</string>
     <string name="action_expense">Recording an expense</string>
     <string name="action_void_expense">Voiding an expense</string>
     <string name="jump_printers">Printers</string>

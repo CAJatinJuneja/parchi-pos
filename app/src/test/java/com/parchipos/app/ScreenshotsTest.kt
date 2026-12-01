@@ -257,6 +257,39 @@ class ScreenshotsTest {
         shot("${prefix}12-cloud", Robolectric.buildActivity(CloudActivity::class.java).setup().get())
     }
 
+    /**
+     * The Sales screen alone, on a busy evening like the shop's: platform
+     * orders with discounts, takeaway, other devices, long names. From the
+     * smallest phone still behind a counter to a tablet, and with large text.
+     */
+    private fun sales(prefix: String, fontScale: Float = 1f) {
+        if (fontScale != 1f) RuntimeEnvironment.setFontScale(fontScale)
+        val now = System.currentTimeMillis()
+        val busy = listOf(
+            Triple("SWIGGY", 45.6, 5), Triple(null, 0.0, 4), Triple(null, 0.0, 2), Triple("ZOMATO", 40.2, 4),
+            Triple(null, 0.0, 1), Triple("SWIGGY", 0.0, 2),
+        )
+        busy.forEachIndexed { k, (ch, disc, n) ->
+            val t = now - (k + 1) * 9 * 60_000L
+            val lines = (0 until n).map { j -> SaleLine(listOf("Triple Chocolate Waffle (Mini)", "Rajwadi Kulfi Shake", "Paneer Steam Momos (Full)", "pista cup", "Nutella Waffle (2 Pc)")[(k + j) % 5], listOf(149.0, 109.0, 100.0, 10.0, 179.0)[(k + j) % 5], 1 + j % 2) }
+            val sale = Sale(id = Sales.billId(t, "D", 20 + k), token = 20 + k, time = t, updatedAt = t, lines = lines,
+                payment = if (ch != null) ONLINE else listOf("UPI", "CASH")[k % 2], customer = "", letter = "D",
+                discount = disc, discountReason = if (disc > 0) "Platform offer" else "", deviceId = "dev_suraj", origin = "Suraj", phone = "Suraj",
+                channel = ch, orderType = if (ch != null) OrderType.DELIVERY else OrderType.TAKEAWAY)
+            apply("bill", sale.uid, me.outletId, Bills.toData(sale, null), "dev_suraj")
+        }
+        val sales = Robolectric.buildActivity(SalesActivity::class.java).setup().get()
+        shot("${prefix}sales", sales)
+        shotFull("${prefix}sales-full", sales)
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun salesSmall() = sales("s320-")
+    @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi") fun salesCommon() = sales("s360-")
+    @Test @Config(qualifiers = "w393dp-h852dp-night-xhdpi") fun salesDark() = sales("s393-dark-")
+    @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi") fun salesLargeText() = sales("s360-text130-", 1.3f)
+    @Test @Config(qualifiers = "w690dp-h830dp-xhdpi") fun salesFold() = sales("s690-")
+    @Test @Config(qualifiers = "w1280dp-h800dp-land-mdpi") fun salesTablet() = sales("s1280-")
+
     @Test @Config(qualifiers = "w393dp-h852dp-xhdpi") fun phone() {
         all("phone-", true)
         // The launcher icon as a round home-screen icon would show it.
@@ -269,6 +302,8 @@ class ScreenshotsTest {
         FileOutputStream(File(out, "icon.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
     @Test @Config(qualifiers = "w393dp-h852dp-night-xhdpi") fun phoneDark() = all("phone-dark-", true)
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun phoneSmall() = all("small-", true)
+    @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi") fun phoneLargeText() { RuntimeEnvironment.setFontScale(1.3f); all("text130-", true) }
     @Test @Config(qualifiers = "w690dp-h830dp-xhdpi") fun foldOpen() = all("fold-", false)
     @Test @Config(qualifiers = "w1280dp-h800dp-land-mdpi") fun tablet() = all("tablet-", false)
 }

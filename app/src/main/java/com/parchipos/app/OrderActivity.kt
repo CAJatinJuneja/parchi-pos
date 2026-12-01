@@ -426,21 +426,31 @@ class OrderActivity : ParchiActivity() {
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
     }
 
+    /**
+     * The bar along the bottom. On a small phone or with large text a label
+     * can need two lines ("Move or / merge"): the button grows to fit it
+     * instead of cutting the second line off.
+     */
     private fun action(label: String, primary: Boolean, onClick: () -> Unit) {
         actions.addView(Button(this).apply {
             text = label
             isAllCaps = false
-            textSize = 15f
+            Type.size(this, Type.Role.TITLE)
+            maxLines = 2
+            setLineSpacing(0f, 0.95f)
+            minHeight = dp(52); minimumHeight = dp(52)
+            setPadding(dp(8), dp(6), dp(8), dp(6))
             setTextColor(getColor(if (primary) R.color.on_accent else R.color.ink))
             setBackgroundResource(if (primary) R.drawable.btn_primary else R.drawable.btn_secondary)
             setOnClickListener { onClick() }
-        }, LinearLayout.LayoutParams(0, dp(52), if (primary) 1.4f else 1f).apply { if (actions.childCount > 0) marginStart = dp(8) })
+        // MATCH_PARENT in the wrap-content bar: all as tall as the tallest, so a two-line label doesn't leave the row ragged.
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, if (primary) 1.4f else 1f).apply { if (actions.childCount > 0) marginStart = dp(8) })
     }
 
     private fun smallButton(label: String, onClick: () -> Unit) = Button(this).apply {
         text = label
         isAllCaps = false
-        textSize = 14f
+        Type.size(this, Type.Role.BODY)
         minHeight = 0; minimumHeight = 0
         setTextColor(getColor(R.color.ink))
         setBackgroundResource(R.drawable.btn_secondary)
@@ -451,7 +461,7 @@ class OrderActivity : ParchiActivity() {
 
     private fun text(t: String, size: Float, colour: Int = R.color.ink, bold: Boolean = false) = TextView(this).apply {
         text = t
-        textSize = size
+        Type.scaled(this, size)
         setTextColor(getColor(colour))
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }

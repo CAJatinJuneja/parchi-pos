@@ -81,7 +81,7 @@ class MenuActivity : ParchiActivity() {
             setPadding(0, 0, 0, dp(12))
             addView(TextView(this@MenuActivity).apply {
                 text = if (readOnly) getString(R.string.menu_from_cloud_locked) else getString(R.string.menu_unlocked, Manager.unlockedName())
-                textSize = 13f
+                Type.size(this, Type.Role.META)
                 setTextColor(getColor(R.color.accent))
             })
             if (readOnly && Manager.available(this@MenuActivity)) addView(Button(this@MenuActivity).apply {
@@ -103,7 +103,7 @@ class MenuActivity : ParchiActivity() {
             val label = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             label.addView(TextView(this).apply {
                 text = item.name
-                textSize = 16f
+                Type.size(this, Type.Role.AMOUNT)
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
                 setTextColor(getColor(R.color.ink))
@@ -112,14 +112,14 @@ class MenuActivity : ParchiActivity() {
                 text = listOf(if (item.soldOut) getString(R.string.sold_out) else "", Menu.formatPrice(item), item.category).filter { it.isNotBlank() }.joinToString("  ·  ")
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
-                textSize = 13f
+                Type.size(this, Type.Role.META)
                 setTextColor(getColor(R.color.ink_soft))
             })
             row.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             // Sold out for this outlet: anyone, or a PIN, as the till rules say.
             if (connected) row.addView(TextView(this).apply {
                 text = getString(R.string.btn_sold_out_toggle)
-                textSize = 12f
+                Type.size(this, Type.Role.LABEL)
                 gravity = Gravity.CENTER
                 setPadding(dp(10), 0, dp(10), 0)
                 setTextColor(getColor(if (item.soldOut) R.color.on_accent else R.color.ink_soft))
@@ -242,7 +242,7 @@ class MenuActivity : ParchiActivity() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(8)) }
         box.addView(TextView(this).apply {
             text = getString(R.string.platform_prices_help)
-            textSize = 13f
+            Type.size(this, Type.Role.META)
             setTextColor(getColor(R.color.ink_faint))
         })
         // Copy each to another price list, when the shop charges the same there.
@@ -262,7 +262,7 @@ class MenuActivity : ParchiActivity() {
             }
             box.addView(TextView(this).apply {
                 text = item.name + "  ·  " + Menu.formatPrice(item)
-                textSize = 14f
+                Type.size(this, Type.Role.BODY)
                 setTextColor(getColor(R.color.ink))
                 setPadding(0, dp(8), 0, dp(2))
             })

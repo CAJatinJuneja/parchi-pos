@@ -32,7 +32,8 @@ class SalesActivity : ParchiActivity() {
 
     private lateinit var dayLabel: TextView
     private lateinit var dayTotal: TextView
-    private lateinit var daySplit: TextView
+    private lateinit var dayCount: TextView
+    private lateinit var daySummary: LinearLayout
     private lateinit var dayItems: LinearLayout
     private lateinit var payTiles: LinearLayout
     private lateinit var expenseList: LinearLayout
@@ -51,7 +52,8 @@ class SalesActivity : ParchiActivity() {
 
         dayLabel = findViewById(R.id.dayLabel)
         dayTotal = findViewById(R.id.dayTotal)
-        daySplit = findViewById(R.id.daySplit)
+        dayCount = findViewById(R.id.dayCount)
+        daySummary = findViewById(R.id.daySummary)
         dayItems = findViewById(R.id.dayItems)
         payTiles = findViewById(R.id.payTiles)
         expenseList = findViewById(R.id.expenseList)
@@ -122,11 +124,14 @@ class SalesActivity : ParchiActivity() {
         val hideTotals = Rules.needsPin(this, Rules.STAFF_SEES_TOTALS) && Manager.current(this) == null
         dayTotal.setOnClickListener(if (hideTotals) View.OnClickListener { Manager.unlock(this) { load(kick = false) } } else null)
         dayTotal.isClickable = hideTotals
-        dayTotal.textSize = if (hideTotals) 15f else 40f
-        daySplit.visibility = if (hideTotals) View.GONE else View.VISIBLE
+        Type.style(dayTotal, if (hideTotals) Type.Role.TITLE else Type.Role.FIGURE)
+        dayTotal.typeface = if (hideTotals) Fonts.sans(this) else Fonts.display(this)
+        dayCount.visibility = if (hideTotals) View.GONE else View.VISIBLE
+        daySummary.visibility = if (hideTotals) View.GONE else View.VISIBLE
         payTiles.visibility = if (hideTotals || live.isEmpty()) View.GONE else View.VISIBLE
         findViewById<Button>(R.id.btnShare).visibility = if (hideTotals) View.GONE else View.VISIBLE
         dayTotal.text = if (hideTotals) getString(R.string.totals_hidden) else MainActivity.rs(live.sumOf { it.total })
+        if (!hideTotals) Type.fit(dayTotal, cardWidth())
         val cash = live.filter { it.payment == "CASH" }.sumOf { it.total }
         val upi = live.filter { it.payment == "UPI" }.sumOf { it.total }
         val credit = live.filter { it.onCredit }.sumOf { it.total }
@@ -151,22 +156,28 @@ class SalesActivity : ParchiActivity() {
         ) + (if (credit > 0) listOf(getString(R.string.pay_credit) to credit) else emptyList())
           + (if (online.isNotEmpty()) listOf(getString(R.string.pay_tile_online) to online.sumOf { it.total }) else emptyList())
           + (if (unsettled.isNotEmpty()) listOf(getString(R.string.pay_tile_unsettled) to unsettled.sumOf { it.total }) else emptyList()))
-        daySplit.text = listOfNotNull(
-            resources.getQuantityString(R.plurals.n_bills, live.size, live.size) + if (voided > 0) "  ·  " + getString(R.string.day_voided, voided) else "",
-            Summary.byType(live).takeIf { it.isNotEmpty() }?.joinToString(" · ") { (t, n, amt) ->
-                OrderType.label(this, t) + " " + MainActivity.rs(amt) + " ($n)"
-            },
-            if (cash > 0 || collected.isNotEmpty() || spent.cash > 0) getString(R.string.day_cash_in_hand, MainActivity.rs(cashInHand)) else null,
-            if (spent.count > 0) getString(R.string.day_after_expenses, MainActivity.rs(spent.all), MainActivity.rs(live.sumOf { it.total } - spent.all)) else null,
-            if (online.isNotEmpty()) getString(R.string.day_online, online.groupBy { it.channel }.entries.joinToString(" · ") { (ch, l) -> Channels.label(this, ch) + " " + MainActivity.rs(l.sumOf { it.total }) }) else null,
-            live.sumOf { it.serviceCharge }.takeIf { it > 0 }?.let { getString(R.string.day_service_charge, MainActivity.rs(it)) },
-            discount.takeIf { it > 0 }?.let { getString(R.string.day_discount, MainActivity.rs(it)) },
-            if (collected.isNotEmpty()) getString(R.string.day_collected,
-                MainActivity.rs(collected.filter { it.mode == "CASH" }.sumOf { it.amount }),
-                MainActivity.rs(collected.filter { it.mode == "UPI" }.sumOf { it.amount })) else null,
-            if (others.isNotEmpty()) getString(R.string.day_split_phones,
-                MainActivity.rs(live.filter { it.mine }.sumOf { it.total }), MainActivity.rs(others.sumOf { it.total })) else null,
-        ).joinToString("\n")
+        dayCount.text = resources.getQuantityString(R.plurals.n_bills, live.size, live.size) + if (voided > 0) " · " + getString(R.string.day_voided, voided) else ""
+        val rs: (Double) -> String = { MainActivity.rs(it) }
+        renderSummary(listOf(
+            // What the drawer should hold, and what the day made after spending.
+            listOfNotNull(
+                if (cash > 0 || collected.isNotEmpty() || spent.cash > 0) Row(getString(R.string.sum_cash_in_hand), rs(cashInHand), strong = true) else null,
+                if (spent.count > 0) Row(getString(R.string.sum_spent), rs(spent.all)) else null,
+                if (spent.count > 0) Row(getString(R.string.sum_after_expenses), rs(live.sumOf { it.total } - spent.all), strong = true) else null,
+            ),
+            Summary.byType(live).map { (t, n, amt) -> Row(getString(R.string.sum_type, OrderType.label(this, t), n), rs(amt)) },
+            online.groupBy { it.channel }.map { (ch, l) -> Row(getString(R.string.sum_platform, Channels.label(this, ch)), rs(l.sumOf { it.total })) } +
+                listOfNotNull(
+                    live.sumOf { it.serviceCharge }.takeIf { it > 0 }?.let { Row(getString(R.string.sum_service_charge), rs(it)) },
+                    discount.takeIf { it > 0 }?.let { Row(getString(R.string.sum_discounts), rs(it)) },
+                    if (collected.isNotEmpty()) Row(getString(R.string.sum_collected), getString(R.string.sum_collected_value,
+                        rs(collected.filter { it.mode == "CASH" }.sumOf { it.amount }), rs(collected.filter { it.mode == "UPI" }.sumOf { it.amount }))) else null,
+                ),
+            if (others.isNotEmpty()) listOf(
+                Row(getString(R.string.sum_this_device), rs(live.filter { it.mine }.sumOf { it.total })),
+                Row(getString(R.string.sum_other_devices), rs(others.sumOf { it.total })),
+            ) else emptyList(),
+        ))
 
         renderItems(live)
         dayItems.visibility = if (live.isEmpty() || hideTotals) View.GONE else View.VISIBLE
@@ -174,41 +185,103 @@ class SalesActivity : ParchiActivity() {
         noBills.visibility = if (sales.isEmpty()) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btnAddMissed).visibility = if (isToday()) View.GONE else View.VISIBLE
         billList.removeAllViews()
-        sales.forEach { billList.addView(billRow(it)) }
+        // Tokens in a column as wide as the widest one today ("#B9" or "#D125"), so every row's text starts in line.
+        val tokenWidth = Type.widest(this, sales.map { "#${it.label}" }, Type.Role.TITLE, bold = true, mono = true) + dp(12)
+        // And the amounts in one right-hand column, as wide as the widest amount or pill.
+        val endWidth = maxOf(Type.widest(this, sales.map { MainActivity.rs(it.total) }, Type.Role.AMOUNT, bold = true, figures = true),
+            Type.widest(this, sales.map { payStyle(it).first }, Type.Role.PILL, bold = true) + dp(14)) + dp(2)
+        sales.forEach { billList.addView(billRow(it, tokenWidth, endWidth)) }
     }
 
-    private fun billRow(s: Sale): View {
+    /**
+     * Two lines, whatever the width: the token; what was on it, then when,
+     * how, which device and any discount; the amount over how it was paid.
+     * Nothing wraps, so rows keep one height and amounts one column.
+     */
+    private fun billRow(s: Sale, tokenWidth: Int, endWidth: Int): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(48)
+            minimumHeight = dp(56)
+            setPadding(0, dp(9), 0, dp(9))
             setBackgroundResource(R.drawable.row_bg)
             setOnClickListener { billActions(s) }
         }
-        val time = SimpleDateFormat("HH:mm", Locale.US).format(Date(s.time))
-        row.addView(text("#${s.label}", 16f, bold = true), LinearLayout.LayoutParams(dp(60), LinearLayout.LayoutParams.WRAP_CONTENT))
-        val desc = listOf(time, resources.getQuantityString(R.plurals.n_items, s.itemCount, s.itemCount),
-            s.table ?: "", if (s.table == null && s.channel == null && s.type != null) OrderType.label(this, s.type) else "", s.phone, s.customer,
-            if (s.discount > 0) getString(R.string.disc_short, MainActivity.rs(s.discount)) else "",
-            if (s.voided) getString(R.string.voided_because, s.voidReason) else "",
-            if (s.uid in unsynced) getString(R.string.not_synced) else "")
-            .filter { it.isNotBlank() }.joinToString("  ·  ")
-        row.addView(text(desc, 14f, colour = R.color.ink_soft), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(payPill(s), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8); marginEnd = dp(10) })
-        row.addView(text(MainActivity.rs(s.total), 16f, bold = true).apply { gravity = Gravity.END },
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        val dim = if (s.voided) R.color.ink_faint else R.color.ink
+        val token = Type.text(this, "#${s.label}", Type.Role.TITLE, dim, bold = true, mono = true)
+        row.addView(token, LinearLayout.LayoutParams(tokenWidth, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        if (s.voided) {
-            for (i in 0 until row.childCount) {
-                (row.getChildAt(i) as TextView).apply {
-                    background = null
-                    paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-                    setTextColor(getColor(R.color.ink_faint))
-                }
-            }
+        // "2× Cheese Balls, KitKat Shake": which bill it is, at a glance (so no item count below). A table or a customer leads.
+        val items = s.lines.joinToString(", ") { if (it.qty > 1) "${it.qty}× ${it.name}" else it.name }
+        val what = (listOfNotNull(s.table, s.customer.takeIf { it.isNotBlank() }) + items).joinToString(" · ")
+        val time = SimpleDateFormat("HH:mm", Locale.US).format(Date(s.time))
+        val meta = android.text.SpannableStringBuilder()
+        fun part(t: String, colour: Int? = null) {
+            if (t.isBlank()) return
+            if (meta.isNotEmpty()) meta.append(" · ")
+            val at = meta.length
+            meta.append(t)
+            if (colour != null) meta.setSpan(android.text.style.ForegroundColorSpan(getColor(colour)), at, meta.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
+        if (s.voided) part(getString(R.string.voided_because, s.voidReason), R.color.danger)
+        part(time)
+        if (s.table == null && s.channel == null && s.type != null) part(OrderType.label(this, s.type))
+        part(s.phone)
+        if (s.discount > 0) part(getString(R.string.disc_short, MainActivity.rs(s.discount)))
+        if (s.uid in unsynced) part(getString(R.string.not_synced), R.color.warn)
+        val middle = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        middle.addView(Type.text(this, what, Type.Role.TITLE, dim).apply { if (s.voided) paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG })
+        middle.addView(Type.text(this, meta, Type.Role.META, R.color.ink_faint), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
+        row.addView(middle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+        val end = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
+        end.addView(Type.text(this, MainActivity.rs(s.total), Type.Role.AMOUNT, dim, bold = true, figures = true).apply {
+            gravity = Gravity.END
+            if (s.voided) paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        end.addView(payPill(s).apply { if (s.voided) alpha = 0.5f }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
+        row.addView(end, LinearLayout.LayoutParams(endWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(12) })
         return row
     }
+
+    /** A label and its figure on the right; [strong] for the ones counted at closing. */
+    private data class Row(val label: String, val value: String, val strong: Boolean = false)
+
+    /**
+     * The day's figures as label / amount rows, in groups split by a hairline.
+     * On a wide screen the groups sit two abreast, so a label is never a long
+     * way from its amount.
+     */
+    private fun renderSummary(groups: List<List<Row>>) {
+        daySummary.removeAllViews()
+        val perLine = if (resources.configuration.screenWidthDp >= 600) 2 else 1
+        groups.filter { it.isNotEmpty() }.chunked(perLine).forEach { line ->
+            daySummary.addView(View(this).apply { setBackgroundColor(getColor(R.color.line)) },
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply { topMargin = dp(12); bottomMargin = dp(8) })
+            val across = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            line.forEachIndexed { i, rows ->
+                val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                rows.forEach { r ->
+                    box.addView(LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(0, dp(3), 0, dp(3))
+                        addView(Type.text(this@SalesActivity, r.label, Type.Role.BODY, if (r.strong) R.color.ink else R.color.ink_soft, bold = r.strong, lines = 2),
+                            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                        addView(Type.text(this@SalesActivity, r.value, Type.Role.BODY, R.color.ink, bold = r.strong, figures = true).apply { gravity = Gravity.END },
+                            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(12) })
+                    })
+                }
+                across.addView(box, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = dp(32) })
+            }
+            if (line.size < perLine) across.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f).apply { marginStart = dp(32) })
+            daySummary.addView(across)
+        }
+    }
+
+    /** The width inside a card on this screen, in px: the window less the page's and the card's padding. */
+    private fun cardWidth(): Int = (resources.configuration.screenWidthDp * resources.displayMetrics.density).toInt() -
+        2 * resources.getDimensionPixelSize(R.dimen.side_padding) - 2 * resources.getDimensionPixelSize(R.dimen.card_padding)
 
     private fun billActions(s: Sale) {
         val detail = s.lines.joinToString("\n") { "${it.qty} × ${it.name}   ${MainActivity.rs(it.amount)}" } +
@@ -386,7 +459,7 @@ class SalesActivity : ParchiActivity() {
 
     private fun text(s: String, size: Float, bold: Boolean = false, colour: Int = R.color.ink) = TextView(this).apply {
         text = s
-        textSize = size
+        Type.scaled(this, size)
         maxLines = 2
         setTextColor(getColor(colour))
         if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -398,24 +471,25 @@ class SalesActivity : ParchiActivity() {
         expenseList.removeAllViews()
         expensesTotal.text = if (spent.count > 0) MainActivity.rs(spent.all) else ""
         if (list.isEmpty()) {
-            expenseList.addView(text(getString(R.string.expense_none), 14f, colour = R.color.ink_faint).apply { maxLines = 3 })
+            expenseList.addView(Type.text(this, getString(R.string.expense_none), Type.Role.BODY, R.color.ink_faint, lines = 3))
             return
         }
         for (e in list) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = dp(48)
+                minimumHeight = dp(56)
+                setPadding(0, dp(9), 0, dp(9))
                 setBackgroundResource(R.drawable.row_bg)
                 setOnClickListener { expenseActions(e) }
             }
             val label = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            label.addView(text(e.category, 15f, bold = true))
-            label.addView(text(listOf(SimpleDateFormat("HH:mm", Locale.US).format(Date(e.time)), e.note, e.origin.takeIf { !Expenses.mine(this, e) } ?: "",
-                if (e.voided) getString(R.string.expense_voided_because, e.voidReason) else "").filter { it.isNotBlank() }.joinToString("  ·  "), 13f, colour = R.color.ink_soft))
+            label.addView(Type.text(this, e.category, Type.Role.TITLE, bold = true))
+            label.addView(Type.text(this, listOf(SimpleDateFormat("HH:mm", Locale.US).format(Date(e.time)), e.note, e.origin.takeIf { !Expenses.mine(this, e) } ?: "",
+                if (e.voided) getString(R.string.expense_voided_because, e.voidReason) else "").filter { it.isNotBlank() }.joinToString(" · "), Type.Role.META, R.color.ink_faint))
             row.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(expensePill(e.paidFrom), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8); marginEnd = dp(10) })
-            row.addView(text("−" + MainActivity.rs(e.amount), 16f, bold = true))
+            row.addView(Type.text(this, "−" + MainActivity.rs(e.amount), Type.Role.AMOUNT, bold = true, figures = true))
             if (e.voided) for (i in 0 until row.childCount) (row.getChildAt(i) as? TextView)?.apply {
                 paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG; setTextColor(getColor(R.color.ink_faint)); background = null
             }
@@ -431,8 +505,7 @@ class SalesActivity : ParchiActivity() {
         }
         return TextView(this).apply {
             text = label
-            textSize = 11f
-            setTypeface(Fonts.sans(this@SalesActivity), android.graphics.Typeface.BOLD)
+            Type.style(this, Type.Role.PILL, bold = true)
             setTextColor(getColor(fg))
             setPadding(dp(7), dp(2), dp(7), dp(2))
             background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(3).toFloat(); setColor(getColor(bg)) }
@@ -569,24 +642,25 @@ class SalesActivity : ParchiActivity() {
         val live = list.filterNot { it.voided }
         findViewById<TextView>(R.id.wastageCount).text = if (live.isNotEmpty()) resources.getQuantityString(R.plurals.n_entries, live.size, live.size) else ""
         if (list.isEmpty()) {
-            box.addView(text(getString(R.string.wastage_none), 14f, colour = R.color.ink_faint).apply { maxLines = 3 })
+            box.addView(Type.text(this, getString(R.string.wastage_none), Type.Role.BODY, R.color.ink_faint, lines = 3))
             return
         }
         list.forEach { e ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = dp(48)
+                minimumHeight = dp(56)
+                setPadding(0, dp(9), 0, dp(9))
                 setBackgroundResource(R.drawable.row_bg)
                 setOnClickListener { wastageActions(e) }
             }
             val label = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            label.addView(text(e.name, 15f, bold = true))
-            label.addView(text(listOf(SimpleDateFormat("HH:mm", Locale.US).format(Date(e.time)), reasonLabel(e.reason), e.note,
+            label.addView(Type.text(this, e.name, Type.Role.TITLE, bold = true))
+            label.addView(Type.text(this, listOf(SimpleDateFormat("HH:mm", Locale.US).format(Date(e.time)), reasonLabel(e.reason), e.note,
                 e.origin.takeIf { !Wastage.mine(this, e) } ?: "",
-                if (e.voided) getString(R.string.voided_because, e.voidReason) else "").filter { it.isNotBlank() }.joinToString("  ·  "), 13f, colour = R.color.ink_soft))
+                if (e.voided) getString(R.string.voided_because, e.voidReason) else "").filter { it.isNotBlank() }.joinToString(" · "), Type.Role.META, R.color.ink_faint))
             row.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(text(e.qtyText, 16f, bold = true))
+            row.addView(Type.text(this, e.qtyText, Type.Role.AMOUNT, bold = true, figures = true), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(12) })
             if (e.voided) for (i in 0 until row.childCount) (row.getChildAt(i) as? TextView)?.apply {
                 paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG; setTextColor(getColor(R.color.ink_faint)); background = null
             }
@@ -736,55 +810,79 @@ class SalesActivity : ParchiActivity() {
         what.requestFocus()
     }
 
-    /** One tile per way the money came in: the amount large, the way in small capitals. */
+    /**
+     * One tile per way the money came in: the way in small capitals, the
+     * amount under it. As many to a row as fit at a readable size (two on a
+     * small phone, all of them on a tablet), the rows evened out (2 + 2, not
+     * 3 + 1), and an amount too long for its tile shrinks rather than wraps.
+     */
     private fun renderPayTiles(tiles: List<Pair<String, Double>>) {
         payTiles.removeAllViews()
-        tiles.forEachIndexed { i, (label, amount) ->
-            payTiles.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(10), dp(8), dp(10), dp(8))
-                setBackgroundResource(R.drawable.pill)
-                addView(TextView(this@SalesActivity, null, 0, R.style.GridHeading).apply { text = label; setPadding(0, 0, 0, dp(2)); maxLines = 1 })
-                addView(text(MainActivity.rs(amount), 16f, bold = true))
-            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = dp(8) })
+        if (tiles.isEmpty()) return
+        val gap = dp(8)
+        val inner = cardWidth()
+        var cols = ((inner + gap) / (dp(92) + gap)).coerceIn(1, tiles.size)
+        val rows = (tiles.size + cols - 1) / cols
+        cols = (tiles.size + rows - 1) / rows
+        val tileWidth = (inner - gap * (cols - 1)) / cols
+        tiles.chunked(cols).forEachIndexed { r, chunk ->
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            chunk.forEachIndexed { i, (label, amount) ->
+                line.addView(LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(10), dp(8), dp(10), dp(9))
+                    setBackgroundResource(R.drawable.pill)
+                    addView(TextView(this@SalesActivity, null, 0, R.style.GridHeading).apply {
+                        text = label; setPadding(0, 0, 0, dp(3)); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+                    })
+                    addView(Type.text(this@SalesActivity, MainActivity.rs(amount), Type.Role.AMOUNT, bold = true, figures = true).also { Type.fit(it, tileWidth - dp(20)) })
+                }, LinearLayout.LayoutParams(tileWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply { if (i > 0) marginStart = gap })
+            }
+            payTiles.addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { if (r > 0) topMargin = gap })
         }
     }
 
-    /** What sold: each item with how many and what they came to, most sold first. */
+    /** What sold: each item with how many and what they came to, most sold first, the figures in columns sized to them. */
     private fun renderItems(live: List<Sale>) {
         dayItems.removeAllViews()
-        dayItems.addView(TextView(this, null, 0, R.style.GridHeading).apply { text = getString(R.string.items_sold) })
-        live.flatMap { it.lines }.groupBy { it.name }
+        dayItems.addView(TextView(this, null, 0, R.style.GridHeading).apply { text = getString(R.string.items_sold); setPadding(0, 0, 0, dp(6)) })
+        val sold = live.flatMap { it.lines }.groupBy { it.name }
             .map { (name, lines) -> Triple(name, lines.sumOf { it.qty }, lines.sumOf { it.amount }) }
             .sortedWith(compareByDescending<Triple<String, Int, Double>> { it.second }.thenBy { it.first })
-            .forEach { (name, qty, amount) ->
-                dayItems.addView(LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    setPadding(0, dp(4), 0, dp(4))
-                    addView(text(name, 14f), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                    addView(text("× $qty", 14f, colour = R.color.ink_soft).apply { gravity = Gravity.END }, LinearLayout.LayoutParams(dp(48), LinearLayout.LayoutParams.WRAP_CONTENT))
-                    addView(text(MainActivity.rs(amount), 14f).apply { gravity = Gravity.END }, LinearLayout.LayoutParams(dp(76), LinearLayout.LayoutParams.WRAP_CONTENT))
-                })
-            }
+        val qtyWidth = Type.widest(this, sold.map { "× ${it.second}" }, Type.Role.BODY, figures = true) + dp(16)
+        val amountWidth = Type.widest(this, sold.map { MainActivity.rs(it.third) }, Type.Role.BODY, figures = true) + dp(16)
+        sold.forEach { (name, qty, amount) ->
+            dayItems.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(0, dp(4), 0, dp(4))
+                addView(Type.text(this@SalesActivity, name, Type.Role.BODY, lines = 2), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                addView(Type.text(this@SalesActivity, "× $qty", Type.Role.BODY, R.color.ink_faint, figures = true).apply { gravity = Gravity.END },
+                    LinearLayout.LayoutParams(qtyWidth, LinearLayout.LayoutParams.WRAP_CONTENT))
+                addView(Type.text(this@SalesActivity, MainActivity.rs(amount), Type.Role.BODY, figures = true).apply { gravity = Gravity.END },
+                    LinearLayout.LayoutParams(amountWidth, LinearLayout.LayoutParams.WRAP_CONTENT))
+            })
+        }
     }
 
     /** How a bill was paid, as a small coloured label: Cash, UPI, Credit, or Not settled. */
     private fun payPill(s: Sale): TextView {
-        val (label, fg, bg) = when {
-            s.unsettled -> Triple(getString(R.string.not_settled), R.color.danger, R.color.danger_soft)
-            s.onCredit -> Triple(getString(R.string.pay_credit), R.color.warn, R.color.warn_soft)
-            s.online -> Triple(Channels.label(this, s.channel), R.color.ok, R.color.ok_soft)
-            s.payment == "UPI" -> Triple(getString(R.string.pay_upi), R.color.accent, R.color.accent_soft)
-            else -> Triple(getString(R.string.pay_cash), R.color.ok, R.color.ok_soft)
-        }
+        val (label, fg, bg) = payStyle(s)
         return TextView(this).apply {
             text = label
-            textSize = 11f
-            setTypeface(Fonts.sans(this@SalesActivity), android.graphics.Typeface.BOLD)
+            Type.style(this, Type.Role.PILL, bold = true)
             setTextColor(getColor(fg))
             setPadding(dp(7), dp(2), dp(7), dp(2))
             background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(3).toFloat(); setColor(getColor(bg)) }
         }
+    }
+
+    /** The pill's word, its ink and its tint. */
+    private fun payStyle(s: Sale): Triple<String, Int, Int> = when {
+        s.unsettled -> Triple(getString(R.string.not_settled), R.color.danger, R.color.danger_soft)
+        s.onCredit -> Triple(getString(R.string.pay_credit), R.color.warn, R.color.warn_soft)
+        s.online -> Triple(Channels.label(this, s.channel), R.color.ok, R.color.ok_soft)
+        s.payment == "UPI" -> Triple(getString(R.string.pay_upi), R.color.accent, R.color.accent_soft)
+        else -> Triple(getString(R.string.pay_cash), R.color.ok, R.color.ok_soft)
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()

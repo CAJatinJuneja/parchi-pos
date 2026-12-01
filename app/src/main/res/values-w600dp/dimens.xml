@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- An open fold, a tablet, a phone on its side. The scale is explained in values/dimens.xml. -->
+    <dimen name="type_figure">46sp</dimen>
+    <dimen name="type_amount">17sp</dimen>
+    <dimen name="type_title">16sp</dimen>
+    <dimen name="type_body">15sp</dimen>
+    <dimen name="type_meta">14sp</dimen>
+    <dimen name="type_label">13sp</dimen>
+    <dimen name="type_pill">12sp</dimen>
+    <dimen name="card_padding">22dp</dimen>
+</resources>

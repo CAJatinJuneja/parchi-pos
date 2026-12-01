@@ -61,7 +61,7 @@ class TablesActivity : ParchiActivity() {
         header.addView(topButton(getString(R.string.btn_counter)) { toCounter() })
         root.addView(header)
         summary = TextView(this).apply {
-            textSize = 13f
+            Type.size(this, Type.Role.META)
             setTextColor(getColor(R.color.ink_soft))
             setPadding(pad, 0, pad, dp(6))
         }
@@ -102,7 +102,7 @@ class TablesActivity : ParchiActivity() {
         if (states.isEmpty()) {
             list.addView(TextView(this).apply {
                 text = getString(R.string.tables_none)
-                textSize = 15f
+                Type.size(this, Type.Role.TITLE)
                 setTextColor(getColor(R.color.ink_soft))
                 setPadding(0, dp(24), 0, 0)
             })
@@ -126,7 +126,8 @@ class TablesActivity : ParchiActivity() {
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 for (i in 0 until cols) {
                     val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { if (i > 0) marginStart = dp(8) }
-                    row.addView(if (i < rowStates.size) tile(rowStates[i]) else View(this), lp)
+                    // An empty slot is a Space: it takes no height (see MainActivity.addTileRows).
+                    row.addView(if (i < rowStates.size) tile(rowStates[i]) else android.widget.Space(this), lp)
                 }
                 list.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
             }
@@ -160,7 +161,7 @@ class TablesActivity : ParchiActivity() {
         s.table.seats?.let { seats ->
             top.addView(TextView(this).apply {
                 text = resources.getQuantityString(R.plurals.n_seats, seats, seats)
-                textSize = 12f
+                Type.size(this, Type.Role.LABEL)
                 setTextColor(getColor(R.color.ink_faint))
             })
         }
@@ -177,7 +178,7 @@ class TablesActivity : ParchiActivity() {
         if (lines.isEmpty()) lines += getString(if (s.table.active) R.string.tile_free_mark else R.string.tile_off) to R.color.ink_faint
         for ((t, colour) in lines) body.addView(TextView(this).apply {
             text = t
-            textSize = 14f
+            Type.size(this, Type.Role.BODY)
             setTextColor(getColor(colour))
             if (colour == R.color.accent || colour == R.color.warn || colour == R.color.danger) setTypeface(typeface, Typeface.BOLD)
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
@@ -231,7 +232,7 @@ class TablesActivity : ParchiActivity() {
     private fun topButton(label: String, onClick: () -> Unit) = Button(this).apply {
         text = label
         isAllCaps = false
-        textSize = 14f
+        Type.size(this, Type.Role.BODY)
         minHeight = 0; minimumHeight = 0
         setTextColor(getColor(R.color.ink))
         setBackgroundResource(R.drawable.btn_secondary)

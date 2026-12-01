@@ -186,7 +186,7 @@ object Manager {
         }
         if (message != null) box.addView(TextView(a).apply {
             text = message
-            textSize = 15f
+            Type.size(this, Type.Role.TITLE)
             setTextColor(a.getColor(R.color.ink_soft))
             setPadding(0, 0, 0, pad / 2)
         })
@@ -201,7 +201,7 @@ object Manager {
         }
         box.addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         val status = TextView(a).apply {
-            textSize = 13f
+            Type.size(this, Type.Role.META)
             setTextColor(a.getColor(R.color.danger))
             setPadding(0, pad / 3, 0, 0)
         }
