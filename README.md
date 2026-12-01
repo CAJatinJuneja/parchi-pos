@@ -53,9 +53,17 @@ and has nothing listening on a port.
    default, uses the printer's smaller font for shorter slips.
 4. **Menu**: the app starts with the TUB's × Scoops & Sips menu already
    loaded: 73 items in 16 categories, copied from the boards. Items with
-   sizes or flavours are one tile each, and their price field reads
-   `Half 40 / Full 80`. **Paste a list** takes one item per line in the same
-   format, for example `Veg Momos, Half 40 / Full 80, Momos`. Use ↑ ↓ to put
+   sizes or flavours are one tile each. Adding or editing an item:
+   - **Name**, then **Category**: type one, or tap one the menu already has.
+   - **Price** on the number keypad. For sizes or flavours, tap
+     **+ Sizes or flavours** and fill a row per size (name and price);
+     **+ Add a size** adds another, ✕ removes one.
+   - **On the platforms** (when the outlet takes Swiggy / Zomato orders): a
+     number box per size and platform, each showing in grey the menu price
+     it falls back to when left blank.
+
+   **Paste a list** takes one item per line, sizes as `Half 40 / Full 80`,
+   for example `Veg Momos, Half 40 / Full 80, Momos`. Use ↑ ↓ to put
    the bestsellers first. **Reset to the board menu** brings the original
    menu back.
 
@@ -141,21 +149,22 @@ kitchen count them too.
     without one use the menu price. Lines already in the order take the new
     prices when you switch. Set them in any of these places:
     - **Menu → Swiggy / Zomato prices:** every item in one list, by
-      category; one list per platform, or per restaurant when the outlet
-      is listed as several (a restaurant's blank price falls back to its
+      category, a row per item or size with the menu price beside a number
+      box; one list per platform, or per restaurant when the outlet is
+      listed as several (a restaurant's blank price falls back to its
       platform's). Tick *Same prices on …* to fill another list at once.
-      **Paste list** fills the boxes from lines of `Item name = price`
-      (names matched ignoring case, spaces and `&`/`and`); check them,
-      then Save.
-    - **One item:** tap it in the Menu and use the **Swiggy price** /
-      **Zomato price** boxes.
+      **Paste list** fills the boxes from lines of `Item name = price`, or
+      `Item name = Half 160 / Full 290` (names matched ignoring case,
+      spaces and `&`/`and`); check them, then Save.
+    - **One item:** tap it in the Menu and fill its **On the platforms**
+      grid.
     - **On Parchi Cloud:** the portal's Menu.
-    - Blank always means the menu price. The formats are:
-    - `290` for a single-price item; `Half 160 / Full 290` to price the
-      counter's sizes.
-    - **The platform's own sizes:** names the counter doesn't use, such as
-      `4 pcs 99 / 8 pcs 179` for momos sold as Half / Full at the counter.
-      On that platform the item offers those sizes instead.
+    - Blank always means the menu price.
+    - **The platform's own sizes:** when a platform sells it in sizes the
+      counter doesn't use (momos as `4 pcs 99 / 8 pcs 179` on Zomato, Half /
+      Full at the counter), tap *Zomato sells it in sizes of its own…* in
+      the item and type them with their prices. On that platform the item
+      offers those sizes instead.
   - **Packing charge:** worked out from the packing rules as items are
     added, and shown under the order. Example rules: Waffles ₹10 once per
     order, Snacks ₹6 for each item; an order with 1 waffle and 2 snacks gets

@@ -48,9 +48,6 @@
     <string name="no_items">Nothing on the menu yet.</string>
     <string name="label_item_name">Name</string>
     <string name="label_item_price">Price (₹, incl. GST)</string>
-    <string name="hint_price">60  or  Half 40 / Full 80</string>
-    <string name="help_price">For sizes or flavours, separate them with /. The till asks which one.</string>
-    <string name="err_price_sizes">Enter a price like 60, or sizes like Half 40 / Full 80</string>
     <string name="btn_reset_menu">Reset to the board menu</string>
     <string name="btn_restore_menu">Restore a saved menu</string>
     <string name="title_restore_menu">Restore a menu</string>
@@ -569,8 +566,6 @@
     <string name="wastage_voided">Wastage entry voided</string>
 
     <!-- Swiggy / Zomato: platform prices, packing, payout reconciliation -->
-    <string name="label_platform_price">%1$s price (blank = menu price)</string>
-    <string name="hint_platform_price">290 · Half 160 / Full 290 · or own sizes: 4 pcs 160 / 8 pcs 290</string>
     <string name="err_platform_price">Enter a price, or sizes as Name price / Name price. An item with sizes needs them named.</string>
     <string name="packing_line">Packing %1$s (from the packing rules) · tap to change</string>
     <string name="packing_line_edited">Packing %1$s (set by hand) · tap to change</string>
@@ -661,7 +656,27 @@
     <string name="packing_choice_item">For each item</string>
     <string name="btn_platform_prices">Swiggy / Zomato prices</string>
     <string name="title_platform_prices">%1$s prices</string>
-    <string name="platform_prices_help">Type each item\'s price as it is on the platform. Blank = the menu price. Sizes: Half 160 / Full 290. The platform\'s own sizes: 4 pcs 99 / 8 pcs 179.</string>
     <string name="platform_prices_copy">Same prices on %1$s</string>
-    <string name="platform_price_blank">Menu price</string>
+
+    <!-- The item editor (MenuEditor): sizes as rows, platform prices as a grid. -->
+    <string name="hint_single_price">₹ price</string>
+    <string name="hint_size_first">e.g. Half</string>
+    <string name="hint_size_next">e.g. Full</string>
+    <string name="add_sizes">+ Sizes or flavours (Half / Full…)</string>
+    <string name="add_size">+ Add a size</string>
+    <string name="remove_size">Remove this size</string>
+    <string name="size_n">Size %1$d</string>
+    <string name="grid_menu">Menu</string>
+    <string name="platform_grid_title">On the platforms</string>
+    <string name="platform_grid_help">Blank = the menu price.</string>
+    <string name="own_sizes_link">%1$s sells it in sizes of its own…</string>
+    <string name="own_sizes_label">%1$s\'s own sizes, with prices</string>
+    <string name="own_sizes_hint">4 pcs 99 / 8 pcs 179</string>
+    <string name="err_size_name">Name this size</string>
+    <string name="err_size_twice">Two sizes have this name</string>
+    <string name="err_own_sizes">Sizes with prices, like 4 pcs 99 / 8 pcs 179</string>
+    <!-- Every item on one platform (MenuEditor.platformList). -->
+    <string name="blank_keeps_menu">Blank keeps the menu price</string>
+    <string name="blank_keeps">Blank keeps the %1$s price</string>
+    <string name="platform_list_help">%1$s. Paste list fills the boxes from lines like “Veg Momos = Half 160 / Full 290”.</string>
 </resources>
