@@ -376,10 +376,20 @@ object Menu {
         return Parsed(items, skipped)
     }
 
+    /** A typed amount ("60", "₹60", "Rs 60.50"), or null. */
+    fun amount(s: String): Double? = number(s)
+
+    /** What [item] has on [channel] (a platform or one restaurant on it), as the editors read it back; NONE for none. */
+    fun platformPriceOf(item: MenuItem, channel: String): PlatformPrice =
+        item.channelVariants[channel]?.let { own -> PlatformPrice(null, emptyMap(), own.map { Variant(it.label, it.price) }) }
+            ?: if (item.variants.isEmpty()) item.channelPrices[channel]?.let { PlatformPrice(it, emptyMap()) } ?: PlatformPrice.NONE
+            else item.variants.mapNotNull { v -> v.channelPrices[channel]?.let { v.label to it } }.toMap().let { if (it.isEmpty()) PlatformPrice.NONE else PlatformPrice(null, it) }
+
     private fun number(s: String): Double? =
         s.removePrefix("₹").removePrefix("Rs.").removePrefix("Rs").trim().toDoubleOrNull()?.takeIf { it >= 0 }
 
-    private fun plain(n: Double): String =
+    /** "60", or "60.50": a price as it is typed. */
+    fun plain(n: Double): String =
         if (n == Math.floor(n)) n.toLong().toString() else String.format(Locale.US, "%.2f", n)
 
     /** TUB's × Scoops & Sips, from the boards at the counter. */

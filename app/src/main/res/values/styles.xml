@@ -87,6 +87,8 @@
         <item name="android:textColorHint">@color/ink_hint</item>
         <item name="android:textSize">@dimen/type_title</item>
         <item name="android:singleLine">true</item>
+        <!-- A field made in code with this style misses EditText's own centring. -->
+        <item name="android:gravity">center_vertical</item>
     </style>
 
     <style name="PageTitle">
