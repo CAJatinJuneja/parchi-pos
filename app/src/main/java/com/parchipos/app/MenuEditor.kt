@@ -103,9 +103,13 @@ class MenuEditor(
 
     private fun dialog(title: String, form: View) = AlertDialog.Builder(a).setTitle(title).setView(scrolled(form))
 
-    /** Shows the keyboard, and shrinks the dialog over it rather than hiding the boxes behind it. */
-    private fun showResizing(d: AlertDialog) {
-        d.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+    /**
+     * Shrinks the dialog over the keyboard rather than hiding the boxes behind
+     * it; [keyboard] opens it at once (a form), else on the first tap (a list).
+     */
+    private fun showResizing(d: AlertDialog, keyboard: Boolean) {
+        d.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+            if (keyboard) WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE else WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN)
         d.show()
     }
 
@@ -295,7 +299,7 @@ class MenuEditor(
             .setNegativeButton(android.R.string.cancel, null)
         if (existing != null) builder.setNeutralButton(R.string.btn_delete) { _, _ -> confirmDelete(existing) }
         val d = builder.create()
-        showResizing(d)
+        showResizing(d, keyboard = true)
         if (existing == null) name.requestFocus()
 
         // Wired after show(), so a mistake keeps the dialog open with everything typed.
@@ -471,7 +475,7 @@ class MenuEditor(
             .setNeutralButton(R.string.btn_paste_prices, null)
             .setNegativeButton(android.R.string.cancel, null)
             .create()
-        showResizing(d)
+        showResizing(d, keyboard = false)
         // Kept open: the pasted prices land in the boxes, to check before saving.
         d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
             val input = EditText(a).apply {

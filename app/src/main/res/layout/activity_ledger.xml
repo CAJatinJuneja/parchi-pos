@@ -58,6 +58,8 @@
                 <Button
                     android:id="@+id/btnReceive"
                     style="@style/PayButton"
+                    android:layout_height="match_parent"
+                    android:minHeight="48dp"
                     android:background="@drawable/btn_primary"
                     android:text="@string/btn_receive"
                     android:textColor="@color/on_accent"
@@ -66,6 +68,8 @@
                 <Button
                     android:id="@+id/btnShareStatement"
                     style="@style/PayButton"
+                    android:layout_height="match_parent"
+                    android:minHeight="48dp"
                     android:layout_marginStart="8dp"
                     android:text="@string/btn_share_statement" />
             </LinearLayout>

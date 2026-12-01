@@ -529,7 +529,7 @@ class SalesActivity : ParchiActivity() {
         val quick = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         listOf(50, 100, 200, 500).forEachIndexed { i, v ->
             quick.addView(TextView(this).apply {
-                text = "₹$v"; textSize = 15f; gravity = Gravity.CENTER
+                text = "₹$v"; Type.size(this, Type.Role.TITLE); gravity = Gravity.CENTER
                 setTextColor(getColor(R.color.ink))
                 setBackgroundResource(R.drawable.chip)
                 setOnClickListener { amount.setText(v.toString()); amount.setSelection(amount.text.length) }
@@ -567,7 +567,7 @@ class SalesActivity : ParchiActivity() {
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         categories.take(8).forEach { c ->
             chips.addView(TextView(this).apply {
-                text = c; textSize = 13f; gravity = Gravity.CENTER
+                text = c; Type.size(this, Type.Role.META); gravity = Gravity.CENTER
                 setPadding(dp(10), 0, dp(10), 0)
                 setTextColor(getColor(R.color.ink))
                 setBackgroundResource(R.drawable.chip)
@@ -729,8 +729,11 @@ class SalesActivity : ParchiActivity() {
         box.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(units) })
 
         fun chip(label: String, on: Boolean, click: () -> Unit) = TextView(this).apply {
-            text = (if (on) "✓ " else "") + label; textSize = 14f; gravity = Gravity.CENTER
-            setPadding(dp(12), 0, dp(12), 0)
+            text = (if (on) "✓ " else "") + label; Type.size(this, Type.Role.BODY); gravity = Gravity.CENTER
+            // Two lines with large text ("Expired / spoiled"): the chip grows rather than cutting one off.
+            maxLines = 2
+            minHeight = dp(40)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
             setTextColor(getColor(if (on) R.color.on_accent else R.color.ink))
             setBackgroundResource(if (on) R.drawable.chip_selected else R.drawable.chip)
             setOnClickListener { click() }
@@ -765,10 +768,11 @@ class SalesActivity : ParchiActivity() {
             Wastage.REASONS.chunked(2).forEach { pair ->
                 val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEachIndexed { i, code ->
+                    // MATCH_PARENT: the pair as tall as the taller (see MainActivity.addTileRows for the Space).
                     r.addView(chip(reasonLabel(code), code == reason) { reason = code; paintReasons() },
-                        LinearLayout.LayoutParams(0, dp(40), 1f).apply { if (i > 0) marginStart = dp(6) })
+                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { if (i > 0) marginStart = dp(6) })
                 }
-                if (pair.size == 1) r.addView(View(this), LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginStart = dp(6) })
+                if (pair.size == 1) r.addView(android.widget.Space(this), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = dp(6) })
                 reasons.addView(r, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
             }
         }

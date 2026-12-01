@@ -40,6 +40,7 @@ class MenuEditorShotsTest {
 
     @Test @Config(qualifiers = "w393dp-h852dp-xhdpi") fun editor() = shots("")
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun editorSmall() = shots("s320-")
+    @Test @Config(qualifiers = "w393dp-h852dp-night-xhdpi") fun editorDark() = shots("dark-")
 
     private fun tapText(root: View, text: String) {
         var v = find(root) { it is TextView && it.text.toString() == text }

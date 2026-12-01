@@ -125,7 +125,8 @@ class ScreenshotsTest {
 
         // Today's counter bills from three devices, a void, a credit bill, a discount.
         val now = System.currentTimeMillis()
-        val customers = shop?.optJSONArray("customer")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { r -> r.getString("id") to r.getJSONObject("data").getString("name") } } }.orEmpty()
+        val customers = shop?.optJSONArray("customer")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { r -> r.getString("id") to r.getJSONObject("data").getString("name") } } }
+            ?: run { apply("customer", "cust_ramesh", me.outletId, JSONObject().put("name", "Ramesh Kumar")); listOf("cust_ramesh" to "Ramesh Kumar") }
         val pays = listOf("CASH", "UPI", "UPI", "CASH", "UPI")
         for (k in 0 until 14) {
             val dev = listOf("dev_tab" to ("A" to "Tab"), me.deviceId to ("B" to "Galla"), "dev_jatin" to ("C" to "Jatin Phone"))[k % 3]
@@ -228,6 +229,7 @@ class ScreenshotsTest {
         single.take(2).forEach { tap(root, it.name) }
         single.firstOrNull()?.let { tap(root, it.name) }
         shot("${prefix}02-till-cart", till)
+        if (full && tap(root, c.getString(R.string.btn_discount))) latestDialog()?.let { d -> shot("${prefix}02b-discount", d); d.dismiss(); idle() }
         items.firstOrNull { it.variant != null }?.let { v ->
             if (tap(root, v.name)) latestDialog()?.let { d -> shot("${prefix}03-size-picker", d); d.dismiss(); idle() }
         }
@@ -251,7 +253,16 @@ class ScreenshotsTest {
         shot("${prefix}08-sales", sales)
         if (full) shotFull("${prefix}08b-sales-full", sales)
         if (!full) return
-        shot("${prefix}09-dues", Robolectric.buildActivity(LedgerActivity::class.java).setup().get())
+        if (tap(sales.window.decorView, c.getString(R.string.btn_add_expense))) latestDialog()?.let { d -> shot("${prefix}08c-expense", d); d.dismiss(); idle() }
+        if (tap(sales.window.decorView, c.getString(R.string.btn_add_wastage))) latestDialog()?.let { d -> shot("${prefix}08d-wastage", d); d.dismiss(); idle() }
+        val dues = Robolectric.buildActivity(LedgerActivity::class.java).setup().get()
+        shot("${prefix}09-dues", dues)
+        // A customer's statement, and taking a payment.
+        if (tap(dues.window.decorView, "Ramesh")) shadowOf(dues).nextStartedActivity?.let { i ->
+            val statement = Robolectric.buildActivity(LedgerActivity::class.java, i).setup().get()
+            shot("${prefix}09b-statement", statement)
+            if (tap(statement.window.decorView, c.getString(R.string.btn_receive))) latestDialog()?.let { d -> shot("${prefix}09c-receive", d); d.dismiss(); idle() }
+        }
         shot("${prefix}10-menu", Robolectric.buildActivity(MenuActivity::class.java).setup().get())
         shot("${prefix}11-settings", Robolectric.buildActivity(SettingsActivity::class.java).setup().get())
         shot("${prefix}12-cloud", Robolectric.buildActivity(CloudActivity::class.java).setup().get())
