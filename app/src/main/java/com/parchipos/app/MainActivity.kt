@@ -460,7 +460,7 @@ class MainActivity : ParchiActivity() {
             if (inHeader) {
                 b.setCompoundDrawablesRelativeWithIntrinsicBounds(d, null, null, null)
                 b.compoundDrawablePadding = dp(6)
-                b.textSize = 14f
+                Type.size(b, Type.Role.BODY)
                 b.setPaddingRelative(dp(12), 0, dp(14), 0)
                 header.addView(b, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(40)).apply { marginStart = dp(4) })
             } else {
@@ -507,7 +507,7 @@ class MainActivity : ParchiActivity() {
                     l != null -> l.name + "\n" + Channels.label(this@MainActivity, ch)
                     else -> Channels.label(this@MainActivity, ch)
                 }
-                textSize = if (twoLines) 12f else 14f
+                Type.scaled(this, if (twoLines) 12f else 14f)
                 gravity = Gravity.CENTER
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
@@ -556,7 +556,7 @@ class MainActivity : ParchiActivity() {
             val selected = cat == category
             val chip = TextView(this).apply {
                 text = cat ?: getString(R.string.all)
-                textSize = 14f
+                Type.size(this, Type.Role.BODY)
                 gravity = Gravity.CENTER
                 setPadding(dp(16), 0, dp(16), 0)
                 setTextColor(if (selected) getColor(R.color.on_accent) else getColor(R.color.ink))
@@ -612,8 +612,12 @@ class MainActivity : ParchiActivity() {
                 val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                     if (i > 0) marginStart = dp(8)
                 }
+                // An empty slot is a Space, not a View: when the grid is shorter than the screen
+                // (fillViewport) a row is offered the rest of the height, and a View at
+                // MATCH_PARENT takes all of it, stretching the tile beside it to the bottom. A
+                // Space takes none and still lets the row size to its tallest tile.
                 val view = when {
-                    i >= rowItems.size -> View(this)
+                    i >= rowItems.size -> android.widget.Space(this)
                     rowItems[i] == null -> customTile(q)
                     else -> tile(rowItems[i]!!)
                 }
@@ -651,7 +655,7 @@ class MainActivity : ParchiActivity() {
         }
         body.addView(TextView(this).apply {
             text = item.name
-            textSize = 14f
+            Type.size(this, Type.Role.BODY)
             maxLines = 4
             ellipsize = TextUtils.TruncateAt.END
             setTextColor(getColor(R.color.ink))
@@ -660,7 +664,7 @@ class MainActivity : ParchiActivity() {
         })
         body.addView(TextView(this).apply {
             text = priceText
-            textSize = 14f
+            Type.size(this, Type.Role.BODY)
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(getColor(if (item.soldOut) R.color.ink_faint else R.color.accent))
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -679,7 +683,7 @@ class MainActivity : ParchiActivity() {
             addView(body, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
             if (qty > 0) addView(TextView(this@MainActivity).apply {
                 text = qty.toString()
-                textSize = 12f
+                Type.size(this, Type.Role.LABEL)
                 gravity = Gravity.CENTER
                 minWidth = dp(22)
                 setPadding(dp(6), 0, dp(6), 0)
@@ -695,7 +699,7 @@ class MainActivity : ParchiActivity() {
     /** Always at the end of the grid; during a search it offers to ring up what was typed. */
     private fun customTile(q: String): View = TextView(this).apply {
         text = if (q.isEmpty()) getString(R.string.custom_item) else getString(R.string.custom_item_named, q)
-        textSize = 14f
+        Type.size(this, Type.Role.BODY)
         gravity = Gravity.CENTER
         minHeight = dp(84)
         maxLines = 3
@@ -751,8 +755,8 @@ class MainActivity : ParchiActivity() {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
                     setBackgroundResource(R.drawable.tile)
-                    addView(TextView(this@MainActivity).apply { text = v.label; textSize = 16f; gravity = Gravity.CENTER; setTextColor(getColor(R.color.ink)); maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
-                    addView(TextView(this@MainActivity).apply { text = rs(v.priceOn(key)); textSize = 14f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.accent)) })
+                    addView(TextView(this@MainActivity).apply { text = v.label; Type.size(this, Type.Role.AMOUNT); gravity = Gravity.CENTER; setTextColor(getColor(R.color.ink)); maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+                    addView(TextView(this@MainActivity).apply { text = rs(v.priceOn(key)); Type.size(this, Type.Role.BODY); gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.accent)) })
                     setOnClickListener {
                         addLine(item.id + "|" + v.label, item.id, "${item.name} (${v.label})", v.priceOn(key), v.label, item.tax)
                         dialog.dismiss()
@@ -799,13 +803,13 @@ class MainActivity : ParchiActivity() {
             }
             label.addView(TextView(this).apply {
                 text = line.name
-                textSize = 15f
+                Type.size(this, Type.Role.TITLE)
                 singleLine()
                 setTextColor(getColor(R.color.ink))
             })
             label.addView(TextView(this).apply {
                 text = listOf("@ " + rs(line.price), line.note).filter { it.isNotBlank() }.joinToString("  ·  ")
-                textSize = 12f
+                Type.size(this, Type.Role.LABEL)
                 singleLine()
                 setTextColor(getColor(if (line.note.isBlank()) R.color.ink_faint else R.color.accent))
             })
@@ -814,14 +818,14 @@ class MainActivity : ParchiActivity() {
             row.addView(stepper("−") { step(line, -1) }, LinearLayout.LayoutParams(dp(stepDp), dp(stepDp)))
             row.addView(TextView(this).apply {
                 text = line.qty.toString()
-                textSize = 16f
+                Type.size(this, Type.Role.AMOUNT)
                 gravity = Gravity.CENTER
                 setTextColor(getColor(R.color.ink))
             }, LinearLayout.LayoutParams(dp(if (wide) 30 else 36), LinearLayout.LayoutParams.WRAP_CONTENT))
             row.addView(stepper("+") { step(line, 1) }, LinearLayout.LayoutParams(dp(stepDp), dp(stepDp)))
             row.addView(TextView(this).apply {
                 text = rs(line.price * line.qty)
-                textSize = 15f
+                Type.size(this, Type.Role.TITLE)
                 gravity = Gravity.END
                 setTextColor(getColor(R.color.ink))
             }, LinearLayout.LayoutParams(dp(if (wide) 64 else 76), LinearLayout.LayoutParams.WRAP_CONTENT))
@@ -852,7 +856,10 @@ class MainActivity : ParchiActivity() {
             packingLine.setOnClickListener { editPacking() }
         }
         // Beside the menu the panel is narrow, and the Print button already gives the count.
+        // "Order · 1 item", or the count alone where that and the actions beside it don't fit
+        // on one line (a small phone, large text).
         cartTitle.text = resources.getQuantityString(R.plurals.cart_title, count, count)
+        cartTitle.post { if ((cartTitle.layout?.getEllipsisCount(0) ?: 0) > 0) cartTitle.text = resources.getQuantityString(R.plurals.n_items, count, count) }
         cartTitle.visibility = if (wide) View.INVISIBLE else View.VISIBLE
         if (inTable) {
             btnCharge.text = resources.getQuantityString(R.plurals.btn_send_kitchen, count, count)

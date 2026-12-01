@@ -266,13 +266,13 @@ class LedgerActivity : ParchiActivity() {
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val colour = getColor(if (faint) R.color.ink_faint else R.color.ink)
         val a = TextView(this).apply {
-            text = left; textSize = 16f; setTextColor(colour); setTypeface(typeface, Typeface.BOLD)
+            text = left; Type.size(this, Type.Role.AMOUNT); setTextColor(colour); setTypeface(typeface, Typeface.BOLD)
         }
         val b = TextView(this).apply {
-            text = detail; textSize = 13f; setTextColor(getColor(if (faint) R.color.ink_faint else R.color.ink_soft))
+            text = detail; Type.size(this, Type.Role.META); setTextColor(getColor(if (faint) R.color.ink_faint else R.color.ink_soft))
         }
         val c = TextView(this).apply {
-            text = right; textSize = 16f; gravity = Gravity.END; setTextColor(colour); setTypeface(typeface, Typeface.BOLD)
+            text = right; Type.size(this, Type.Role.AMOUNT); gravity = Gravity.END; setTextColor(colour); setTypeface(typeface, Typeface.BOLD)
         }
         if (strike) listOf(a, c).forEach { it.paintFlags = it.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG }
         texts.addView(a)

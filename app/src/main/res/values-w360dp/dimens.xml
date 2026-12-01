@@ -6,6 +6,7 @@
     <dimen name="type_title">15sp</dimen>
     <dimen name="type_body">14sp</dimen>
     <dimen name="type_meta">13sp</dimen>
+    <dimen name="type_label">12sp</dimen>
     <dimen name="type_pill">11sp</dimen>
     <dimen name="card_padding">18dp</dimen>
 </resources>

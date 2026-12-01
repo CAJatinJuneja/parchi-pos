@@ -38,7 +38,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:textColor="@color/ink"
-                android:textSize="16sp"
+                android:textSize="@dimen/type_amount"
                 android:textStyle="bold" />
 
             <Button
@@ -251,7 +251,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/no_bills"
                 android:textColor="@color/ink_faint"
-                android:textSize="14sp" />
+                android:textSize="@dimen/type_body" />
 
             <LinearLayout
                 android:id="@+id/billList"

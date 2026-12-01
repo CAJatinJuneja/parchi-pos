@@ -147,7 +147,7 @@ class CloudActivity : ParchiActivity() {
     private fun addChoice(list: LinearLayout, text: String, action: String, onYes: () -> Unit, onNo: (() -> Unit)?) {
         list.addView(TextView(this).apply {
             this.text = text
-            textSize = 14f
+            Type.size(this, Type.Role.BODY)
             setTextColor(getColor(R.color.ink))
             setPadding(0, if (list.childCount > 0) dp(16) else 0, 0, dp(8))
         })

@@ -302,6 +302,8 @@ class ScreenshotsTest {
         FileOutputStream(File(out, "icon.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
     @Test @Config(qualifiers = "w393dp-h852dp-night-xhdpi") fun phoneDark() = all("phone-dark-", true)
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun phoneSmall() = all("small-", true)
+    @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi") fun phoneLargeText() { RuntimeEnvironment.setFontScale(1.3f); all("text130-", true) }
     @Test @Config(qualifiers = "w690dp-h830dp-xhdpi") fun foldOpen() = all("fold-", false)
     @Test @Config(qualifiers = "w1280dp-h800dp-land-mdpi") fun tablet() = all("tablet-", false)
 }

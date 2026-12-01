@@ -67,6 +67,10 @@ and has nothing listening on a port.
   show their names too.
 - **Tablet or open Fold:** the order sits beside the menu and stays there,
   instead of covering the menu's lower half.
+- **Text sizes** on every screen step with the screen: a size smaller on
+  phones under 360dp wide, a size larger on a tablet or open Fold, and they
+  follow the phone's font-size setting. Buttons and headers that run out of
+  room take a second line or a shorter label rather than cutting off.
 - **All** shows each category under its name, and the name of the category
   you're in stays at the top as you scroll.
 - Tap a tile to add it, and tap again for more. For momos, waffles, scoops,
@@ -117,8 +121,7 @@ and has nothing listening on a port.
 - Each bill is one two-line row: its token; what was on it, then the time,
   order type, device and any discount; the amount over how it was paid.
   Long lines end in "…" rather than wrapping, so every row is the same height
-  and the amounts form one column. Text sizes step up on wider screens and
-  follow the phone's font-size setting.
+  and the amounts form one column.
 - Tap a bill to reprint the bill, the parchi or both, or to **void** it.
   Voiding asks for a reason and will not go ahead without one. A voided bill
   stays listed, struck through, with its reason, and is left out of the

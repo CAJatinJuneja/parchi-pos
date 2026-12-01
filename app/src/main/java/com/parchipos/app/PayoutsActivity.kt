@@ -71,7 +71,7 @@ class PayoutsActivity : Activity() {
             val on = a.key == account.key
             chips.addView(TextView(this).apply {
                 text = (if (on) "✓ " else "") + (a.listing?.let { it.name + "\n" + Channels.label(this@PayoutsActivity, a.channel) } ?: Channels.label(this@PayoutsActivity, a.channel))
-                textSize = if (accounts.any { it.listing != null }) 13f else 15f
+                Type.scaled(this, if (accounts.any { it.listing != null }) 13f else 15f)
                 gravity = Gravity.CENTER; maxLines = 2
                 setTextColor(getColor(if (on) R.color.on_accent else R.color.ink))
                 setBackgroundResource(if (on) R.drawable.chip_selected else R.drawable.chip)
@@ -437,12 +437,12 @@ class PayoutsActivity : Activity() {
     }
 
     private fun text(s: String, size: Float, colour: Int, bold: Boolean = false) = TextView(this).apply {
-        text = s; textSize = size; setTextColor(getColor(colour))
+        text = s; Type.scaled(this, size); setTextColor(getColor(colour))
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
 
     private fun button(label: String, onClick: () -> Unit) = Button(this).apply {
-        text = label; isAllCaps = false; textSize = 15f
+        text = label; isAllCaps = false; Type.size(this, Type.Role.TITLE)
         setTextColor(getColor(R.color.ink))
         setBackgroundResource(R.drawable.btn_secondary)
         setOnClickListener { onClick() }

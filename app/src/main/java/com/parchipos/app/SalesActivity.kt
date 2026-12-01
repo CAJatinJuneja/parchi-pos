@@ -459,7 +459,7 @@ class SalesActivity : ParchiActivity() {
 
     private fun text(s: String, size: Float, bold: Boolean = false, colour: Int = R.color.ink) = TextView(this).apply {
         text = s
-        textSize = size
+        Type.scaled(this, size)
         maxLines = 2
         setTextColor(getColor(colour))
         if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)

@@ -13,7 +13,7 @@
         android:lineSpacingExtra="2dp"
         android:text="@string/paste_help"
         android:textColor="@color/ink_soft"
-        android:textSize="13sp" />
+        android:textSize="@dimen/type_meta" />
 
     <EditText
         android:id="@+id/pasteText"
@@ -29,5 +29,5 @@
         android:padding="12dp"
         android:textColor="@color/ink"
         android:textColorHint="@color/ink_faint"
-        android:textSize="14sp" />
+        android:textSize="@dimen/type_body" />
 </LinearLayout>
