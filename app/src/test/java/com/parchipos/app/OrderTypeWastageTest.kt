@@ -153,8 +153,8 @@ class OrderTypeWastageTest {
 
         val screen = Robolectric.buildActivity(SalesActivity::class.java).setup().get()
         repeat(5) { shadowOf(Looper.getMainLooper()).idle() }
-        val split = screen.findViewById<TextView>(R.id.daySplit).text.toString()
-        assertTrue(split, split.contains("Dine-in ₹250 (1) · Takeaway ₹100 (1)"))
+        val split = texts(screen.findViewById<ViewGroup>(R.id.daySummary)).zipWithNext()
+        assertTrue(split.toString(), split.containsAll(listOf("Dine-in (1)" to "₹250", "Takeaway (1)" to "₹100")))
         val rows = texts(screen.findViewById<ViewGroup>(R.id.wastageList))
         assertTrue(rows.toString(), rows.contains("Milk") && rows.contains("2 ltr"))
     }

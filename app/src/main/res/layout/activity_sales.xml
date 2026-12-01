@@ -54,7 +54,7 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/card"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="@dimen/card_padding">
 
             <TextView
                 android:id="@+id/dayTotal"
@@ -62,25 +62,30 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/fraunces_semibold"
                 android:textColor="@color/ink"
-                android:textSize="40sp" />
+                android:textSize="@dimen/type_figure" />
 
-            <!-- Cash, UPI, and credit or not-settled when there is any: one tile each. -->
+            <!-- "15 bills · 1 voided" -->
+            <TextView
+                android:id="@+id/dayCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ink_soft"
+                android:textSize="@dimen/type_meta" />
+
+            <!-- Cash, UPI, and credit or not-settled when there is any: one tile each, in as many rows as the width needs. -->
             <LinearLayout
                 android:id="@+id/payTiles"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal" />
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
 
-            <TextView
-                android:id="@+id/daySplit"
+            <!-- Label and figure rows in groups: cash in hand, order types, platforms… (SalesActivity.renderSummary). -->
+            <LinearLayout
+                android:id="@+id/daySummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:lineSpacingExtra="3dp"
-                android:textColor="@color/ink_soft"
-                android:textSize="14sp" />
-
+                android:orientation="vertical" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -117,7 +122,7 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/card"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="@dimen/card_padding">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -136,8 +141,9 @@
                     android:id="@+id/expensesTotal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
                     android:textColor="@color/ink"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/type_amount"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -165,7 +171,7 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/card"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="@dimen/card_padding">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -184,8 +190,9 @@
                     android:id="@+id/wastageCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
                     android:textColor="@color/ink"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/type_amount"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -213,7 +220,7 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/card"
             android:orientation="vertical"
-            android:padding="18dp" />
+            android:padding="@dimen/card_padding" />
 
         <!-- ── Bills ──────────────────────────────────────────── -->
         <LinearLayout
@@ -222,7 +229,7 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/card"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="@dimen/card_padding">
 
             <TextView style="@style/SectionLabel" android:text="@string/section_bills" />
 

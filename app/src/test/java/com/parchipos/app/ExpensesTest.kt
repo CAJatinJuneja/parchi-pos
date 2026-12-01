@@ -119,13 +119,13 @@ class ExpensesTest {
 
         val screen = Robolectric.buildActivity(SalesActivity::class.java).setup().get()
         repeat(5) { shadowOf(Looper.getMainLooper()).idle() }
-        val split = screen.findViewById<TextView>(R.id.daySplit).text.toString()
-        assertTrue(split, split.contains("Cash in hand ₹650"))
-        assertTrue(split, split.contains("Spent ₹450 · sales after expenses ₹550"))
+        // The summary's label / figure rows.
+        val rows = texts(screen.findViewById<ViewGroup>(R.id.daySummary)).zipWithNext()
+        assertTrue(rows.toString(), rows.containsAll(listOf("Cash in hand" to "₹650", "Spent" to "₹450", "Sales after expenses" to "₹550")))
         assertEquals("₹450", screen.findViewById<TextView>(R.id.expensesTotal).text.toString())
-        val rows = screen.findViewById<ViewGroup>(R.id.expenseList)
-        assertEquals(2, rows.childCount)
-        assertTrue(texts(rows).any { it == "Milk & dairy" })
+        val expenseRows = screen.findViewById<ViewGroup>(R.id.expenseList)
+        assertEquals(2, expenseRows.childCount)
+        assertTrue(texts(expenseRows).any { it == "Milk & dairy" })
 
         val summary = Summary.text("Scoops and Sips", now, Sales.forDay(c, today), emptyList(), Expenses.forDay(c, today))
         assertTrue(summary, summary.contains("Expenses: ₹450 (cash ₹350)"))

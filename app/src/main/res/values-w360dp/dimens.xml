@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Most phones. The scale is explained in values/dimens.xml. -->
+    <dimen name="type_figure">40sp</dimen>
+    <dimen name="type_amount">16sp</dimen>
+    <dimen name="type_title">15sp</dimen>
+    <dimen name="type_body">14sp</dimen>
+    <dimen name="type_meta">13sp</dimen>
+    <dimen name="type_pill">11sp</dimen>
+    <dimen name="card_padding">18dp</dimen>
+</resources>

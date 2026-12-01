@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="side_padding">16dp</dimen>
+
+    <!--
+      The type scale (Type.kt) for the smallest phones still behind a counter
+      (under 360dp wide). values-w360dp and values-w600dp step it up, so the
+      same screen reads well from a 5" phone to a 10" tablet; being sp, every
+      size also follows the phone's font-size setting.
+    -->
+    <dimen name="type_figure">34sp</dimen>  <!-- the day's total -->
+    <dimen name="type_amount">15sp</dimen>  <!-- a bill's or tile's rupees -->
+    <dimen name="type_title">14sp</dimen>   <!-- a row's first line, a bill's token -->
+    <dimen name="type_body">14sp</dimen>    <!-- summary rows, items sold -->
+    <dimen name="type_meta">12sp</dimen>    <!-- a row's second line: time, device, notes -->
+    <dimen name="type_pill">11sp</dimen>    <!-- Cash / UPI / Swiggy labels -->
+    <dimen name="card_padding">14dp</dimen>
 </resources>
