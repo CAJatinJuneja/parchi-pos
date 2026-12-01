@@ -110,7 +110,8 @@ object Cloud {
         return Store.tx(c) {
             val n = (Store.get(c, "inv.$fy")?.toIntOrNull() ?: 0) + 1
             Store.put(c, "inv.$fy", n.toString())
-            Protocol.formatInvoice(me.letter, fy, n, outlet(c)?.optString("invoicePrefix")?.takeIf { it.isNotBlank() })
+            // optString would turn a cleared prefix (null) into the text "null": "null-D/26-27/000002".
+            Protocol.formatInvoice(me.letter, fy, n, outlet(c)?.optStringOrNull("invoicePrefix")?.takeIf { it.isNotBlank() })
         }
     }
 

@@ -92,12 +92,14 @@ object Prefs {
         val local = localShop(c)
         val h = if (Cloud.connected(c)) Cloud.outlet(c)?.optJSONObject("header") else null
         if (h == null || Store.get(c, "cloud.headerChoice") == "ask") return local
+        // A field cleared to null prints as nothing, never as the text "null".
+        fun text(k: String) = h.optStringOrNull(k) ?: ""
         return local.copy(
-            name = h.optString("shopName", "").ifBlank { Cloud.outlet(c)?.optString("name") ?: local.name },
-            address = h.optString("address", ""),
-            phone = h.optString("phone", ""),
-            gstin = h.optString("gstin", ""),
-            footer = h.optString("footer", ""),
+            name = text("shopName").ifBlank { Cloud.outlet(c)?.optStringOrNull("name") ?: local.name },
+            address = text("address"),
+            phone = text("phone"),
+            gstin = text("gstin"),
+            footer = text("footer"),
             brand = h.optBoolean("logo", local.brand),
         )
     }
