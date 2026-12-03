@@ -117,6 +117,8 @@ data class Sale(
      * takeaway and delivery. Null on bills from before it was recorded; see [type].
      */
     val orderType: String? = null,
+    /** Special instructions for the whole order ("less spicy, no onion"), printed as Remarks at the foot of both slips. */
+    val remark: String = "",
     /**
      * Packing charge on a Swiggy / Zomato order, rupees. The platform collects
      * it from the customer and pays it on with the order; it is not in [total]

@@ -129,6 +129,8 @@ class MainActivity : ParchiActivity() {
     private var discountPct: Double? = null
     private var discountFlat = 0.0
     private var discountReason = ""
+    /** Special instructions for the whole order, printed as Remarks on the KOT and the bill. */
+    private var remark = ""
     /**
      * Midnight of a past day when ringing up a bill that was missed, else null
      * for now. It belongs to the one order: cleared with the cart, and when the
@@ -225,6 +227,7 @@ class MainActivity : ParchiActivity() {
             if (customer.text.isBlank()) { customer.requestFocus(); customer.showDropDown() }
         }
         btnDiscount.setOnClickListener { editDiscount() }
+        findViewById<TextView>(R.id.btnRemark).setOnClickListener { editRemark() }
         findViewById<Button>(R.id.btnLedger).setOnClickListener { open(LedgerActivity::class.java) }
         findViewById<View>(R.id.btnClear).setOnClickListener { clearWithUndo() }
         findViewById<View>(R.id.btnCartMore).setOnClickListener { cartMore() }
@@ -785,7 +788,7 @@ class MainActivity : ParchiActivity() {
         cartCard.visibility = if (cart.isEmpty() && !wide) View.GONE else View.VISIBLE
         val empty = cart.isEmpty()
         cartEmpty.visibility = if (empty) View.VISIBLE else View.GONE
-        listOf<View>(cartScroll, customer, payCash.parent as View, btnCharge.parent as View, btnDiscount, btnBillDay, findViewById(R.id.btnClear), findViewById(R.id.btnCartMore))
+        listOf<View>(cartScroll, customer, payCash.parent as View, btnCharge.parent as View, btnDiscount, findViewById(R.id.btnRemark), btnBillDay, findViewById(R.id.btnClear), findViewById(R.id.btnCartMore))
             .forEach { it.visibility = if (empty) View.GONE else View.VISIBLE }
         if (empty) {
             cartTitle.visibility = View.VISIBLE
@@ -856,6 +859,7 @@ class MainActivity : ParchiActivity() {
         discountLine.visibility = if (off > 0) View.VISIBLE else View.GONE
         discountLine.text = getString(R.string.discount_applied, rs(subtotal), rs(off),
             discountPct?.let { " (" + Sales.money(it).removeSuffix(".00") + "%)" } ?: "", discountReason)
+        findViewById<TextView>(R.id.btnRemark).text = if (remark.isBlank()) getString(R.string.btn_remark) else getString(R.string.btn_remark_on, remark)
         btnDiscount.text = if (off > 0) getString(R.string.btn_discount_on, rs(off)) else getString(R.string.btn_discount)
         val packingLine = findViewById<TextView>(R.id.packingLine)
         val ch = channel
@@ -961,19 +965,38 @@ class MainActivity : ParchiActivity() {
         val lines = cart.values.map { it }
         val qtys = lines.map { it.qty }
         val keepApprovals = approvals.toList()
-        val day = billDay; val pct = discountPct; val flat = discountFlat; val why = discountReason
+        val day = billDay; val pct = discountPct; val flat = discountFlat; val why = discountReason; val note = remark
         val name = customer.text.toString(); val pay = payment; val ch = channel
         clearCart()
         Feedback.bar(this, getString(R.string.cart_cleared), getString(R.string.btn_undo)) {
             lines.forEachIndexed { i, l -> l.qty = qtys[i]; cart[l.key] = l }
             approvals.addAll(keepApprovals)
-            billDay = day; discountPct = pct; discountFlat = flat; discountReason = why
+            billDay = day; discountPct = pct; discountFlat = flat; discountReason = why; remark = note
             customer.setText(name); payment = pay
             if (ch != null) { channel = ch; renderSource() }
             renderPayment()
             renderGrid()
             renderCart()
         }
+    }
+
+    /** Special instructions for the whole order: blank clears them. */
+    private fun editRemark() {
+        val field = EditText(this).apply {
+            setText(remark)
+            hint = getString(R.string.hint_remark)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            setSelection(text.length)
+        }
+        val pad = dp(20)
+        val box = LinearLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(field, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)) }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.remark_title)
+            .setView(box)
+            .setPositiveButton(R.string.btn_save) { _, _ -> remark = field.text.toString().trim().take(200); renderCart() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        field.requestFocus()
     }
 
     /** The order panel's rare actions. */
@@ -1302,6 +1325,7 @@ class MainActivity : ParchiActivity() {
         discountPct = null
         discountFlat = 0.0
         discountReason = ""
+        remark = ""
         customer.setText("")
         search.setText("")
         payment = "CASH"
@@ -1391,6 +1415,7 @@ class MainActivity : ParchiActivity() {
             customer = if (ch != null) "" else name,
             discount = discountAmount(cart.values.sumOf { it.price * it.qty }),
             discountReason = discountReason,
+            remark = remark,
             orderType = if (ch != null) OrderType.DELIVERY else orderType,
             packing = if (ch != null) packing else 0.0,
             listing = if (ch != null) listing?.id else null,
@@ -1437,7 +1462,7 @@ class MainActivity : ParchiActivity() {
         val lines = cart.values.map { Tables.Line(it.name, it.price, it.qty, it.note, it.itemId, it.variant, it.itemId == null, it.tax) }
         val (order, round) = Store.tx(this) {
             val o = tableOrderId?.let { Tables.order(this, it) }?.takeIf { it.status != Tables.CANCELLED } ?: Tables.open(this, table, tableCovers)
-            o to Tables.send(this, o.id, lines, approvals.toList())
+            o to Tables.send(this, o.id, lines, approvals.toList(), remark)
         }
         tableOrderId = order.id
         val no = Tables.rounds(this, setOf(order.id)).count { r -> r.lines.any { it.qty > 0 } }

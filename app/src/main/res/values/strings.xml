@@ -120,7 +120,7 @@
     <string name="paper_80">80 mm</string>
     <string name="paper_58">58 mm</string>
     <string name="label_print_parchi">Print a kitchen parchi with every bill</string>
-    <string name="label_print_brand">Print the Scoops &amp; Sips logo on the bill</string>
+    <string name="label_print_brand">Print the logo on the bill</string>
     <string name="label_small_print">Small print (shorter slips, less paper)</string>
     <string name="btn_test_bill">Test bill printer</string>
     <string name="btn_test_kitchen">Test kitchen printer</string>
@@ -745,4 +745,14 @@
     <string name="offer_row_min">, bills %1$s+</string>
     <string name="offer_row_off">  (off)</string>
     <string name="err_offer_item">Pick an item</string>
+    <!-- Special instructions, logo -->
+    <string name="btn_remark">+ Note</string>
+    <string name="btn_remark_on">Note: %1$s</string>
+    <string name="remark_title">Special instructions</string>
+    <string name="hint_remark">e.g. less spicy, no onion, pack separately</string>
+    <string name="btn_logo_change">Change logo…</string>
+    <string name="btn_logo_default">Use the built-in logo</string>
+    <string name="logo_saved">Logo saved. It prints at the top of every bill.</string>
+    <string name="logo_failed">Could not read that picture.</string>
+    <string name="logo_hint">A clear black-and-white logo prints best. Only the owner can change it.</string>
 </resources>

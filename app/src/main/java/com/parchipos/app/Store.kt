@@ -499,6 +499,7 @@ internal object Bills {
         // Which of the outlet's restaurants on the platform took it (two Swiggy listings, one kitchen).
         o.putOrRemove("listing", s.listing)
         o.putOrRemove("listingName", s.listingName)
+        o.putOrRemove("remark", s.remark.ifBlank { null })
         // A split bill's parts in paise ({"CASH": 10000, "UPI": 7900}); gone for any other payment.
         if (s.payment == SPLIT && s.split.isNotEmpty()) o.put("split", JSONObject().apply { s.split.forEach { (m, r) -> put(m, Protocol.paise(r)) } })
         else o.remove("split")
@@ -605,6 +606,7 @@ internal object Bills {
             packing = Protocol.rupees(o.optLong("packing", 0)),
             listing = o.optStringOrNull("listing"),
             listingName = o.optStringOrNull("listingName"),
+            remark = o.optString("remark", ""),
             split = o.optJSONObject("split")?.let { sp -> sp.keys().asSequence().filter { it == "CASH" || it == "UPI" }.associateWith { Protocol.rupees(sp.optLong(it)) } } ?: emptyMap(),
         )
     }
