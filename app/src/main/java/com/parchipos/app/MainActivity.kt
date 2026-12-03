@@ -63,6 +63,10 @@ class MainActivity : ParchiActivity() {
         val tax: Double? = null,
         /** The menu's price when rung up, so a changed price can be told apart; null for custom items. */
         var basePrice: Double? = null,
+        /** Given free: the offer, or the reason it was made free; null for a paid line. */
+        var foc: String? = null,
+        /** What a free line would have cost, so reports can say what was given away. */
+        var mrp: Double? = null,
     )
 
     private lateinit var titleView: TextView
@@ -535,6 +539,7 @@ class MainActivity : ParchiActivity() {
         if (cart.isNotEmpty()) {
             var changed = false
             for (line in cart.values) {
+                if (line.foc != null) continue
                 val item = menu.find { it.id == line.itemId } ?: continue
                 // A size the platform doesn't have (it has its own, 4 pcs / 8 pcs) keeps its price.
                 val key = priceKey(ch, listing)
@@ -801,6 +806,8 @@ class MainActivity : ParchiActivity() {
                 orientation = LinearLayout.VERTICAL
                 setBackgroundResource(R.drawable.row_bg_plain)
                 setOnClickListener { editLine(line) }
+                // A long press attaches an add-on (extra cheese, a scoop) to this line.
+                setOnLongClickListener { addOnFor(line); true }
             }
             label.addView(TextView(this).apply {
                 text = line.name
@@ -809,7 +816,8 @@ class MainActivity : ParchiActivity() {
                 setTextColor(getColor(R.color.ink))
             })
             label.addView(TextView(this).apply {
-                text = listOf("@ " + rs(line.price), line.note).filter { it.isNotBlank() }.joinToString("  ·  ")
+                text = listOf(if (line.foc != null) getString(R.string.foc_rate, rs(line.mrp ?: 0.0)) else "@ " + rs(line.price), line.note)
+                    .filter { it.isNotBlank() }.joinToString("  ·  ")
                 Type.size(this, Type.Role.LABEL)
                 singleLine()
                 setTextColor(getColor(if (line.note.isBlank()) R.color.ink_faint else R.color.accent))
@@ -832,6 +840,8 @@ class MainActivity : ParchiActivity() {
             }, LinearLayout.LayoutParams(dp(if (wide) 64 else 76), LinearLayout.LayoutParams.WRAP_CONTENT))
             cartLines.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(ROW_DP)))
         }
+
+        offerHint()?.let { cartLines.addView(it) }
 
         // Grow with the cart up to a few rows, then scroll — past that the
         // menu above would be squeezed to nothing on a phone. Beside the menu, the lines fill the panel.
@@ -969,7 +979,133 @@ class MainActivity : ParchiActivity() {
     /** The order panel's rare actions. */
     private fun cartMore() {
         AlertDialog.Builder(this)
-            .setItems(arrayOf(getString(R.string.cart_more_day))) { _, _ -> pickBillDay() }
+            .setItems(arrayOf(getString(R.string.cart_more_day), getString(R.string.cart_more_freebie), getString(R.string.cart_more_make_free))) { _, which ->
+                when (which) {
+                    0 -> pickBillDay()
+                    1 -> pickFreebie()
+                    2 -> makeFree()
+                }
+            }
+            .show()
+    }
+
+    // ── Add-ons and freebies ─────────────────────────────────────────
+
+    /** The bill an offer is judged on: the paid lines, after the discount. */
+    private fun billForOffers(): Double {
+        val paid = cart.values.filter { it.foc == null }.sumOf { it.price * it.qty }
+        return paid - discountAmount(cart.values.sumOf { it.price * it.qty })
+    }
+
+    private fun offerChannel(): String? = if (inTable) null else channel
+
+    /** The first offer this bill has reached and not yet taken, as a line to tap; null if none. */
+    private fun offerHint(): View? {
+        // A table bill is settled later, from the table: freebies go on at the till.
+        if (inTable) return null
+        val taken = cart.values.mapNotNull { it.foc }.toSet()
+        val offer = Offers.forOrder(this, offerChannel(), billForOffers()).firstOrNull { (o, ok) -> ok && o.name !in taken }?.first ?: return null
+        if (menu.none { it.id == offer.itemId }) return null
+        return TextView(this).apply {
+            text = getString(R.string.offer_hint, offer.name)
+            Type.size(this, Type.Role.BODY)
+            setTextColor(getColor(R.color.accent))
+            setBackgroundResource(R.drawable.row_bg_plain)
+            setPadding(0, dp(10), 0, dp(10))
+            setOnClickListener { addFreebie(offer) }
+        }
+    }
+
+    /** More → Freebie: every offer that runs here, the ones this bill hasn't reached marked with what they need. */
+    private fun pickFreebie() {
+        val offers = Offers.forOrder(this, offerChannel(), billForOffers()).filter { (o, _) -> menu.any { it.id == o.itemId } }
+        if (offers.isEmpty()) {
+            Toast.makeText(this, getString(R.string.no_offers), Toast.LENGTH_LONG).show()
+            return
+        }
+        val bill = billForOffers()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.cart_more_freebie)
+            .setItems(offers.map { (o, ok) -> if (ok) o.name else getString(R.string.offer_needs, o.name, rs(o.minBill - bill)) }.toTypedArray()) { _, which ->
+                val (o, ok) = offers[which]
+                // Below the offer's bill: the manager says so, as for any price cut.
+                if (ok) addFreebie(o) else Manager.approve(this, Rules.PRICE_EDIT) { approval -> approval?.let(approvals::add); addFreebie(o) }
+            }
+            .show()
+    }
+
+    private fun addFreebie(o: Offers.Offer) {
+        val item = menu.find { it.id == o.itemId } ?: return
+        val key = priceKey(channel, listing)
+        val worth = o.variant?.let { v -> item.sizesOn(key).find { it.label == v }?.priceOn(key) } ?: item.priceOn(key)
+        val name = item.name + (o.variant?.let { " ($it)" } ?: "")
+        val lineKey = "foc:" + o.id
+        val line = cart.getOrPut(lineKey) {
+            CartLine(lineKey, item.id, getString(R.string.foc_name, name), 0.0, 0, note = o.name, variant = o.variant, tax = item.tax,
+                basePrice = 0.0, foc = o.name, mrp = worth)
+        }
+        line.qty += 1
+        renderGrid()
+        renderCart()
+    }
+
+    /** More → Make an item free: any paid line, with the reason on record. */
+    private fun makeFree() {
+        val lines = cart.values.filter { it.foc == null && it.price > 0 }
+        if (lines.isEmpty()) return
+        AlertDialog.Builder(this)
+            .setTitle(R.string.make_free_title)
+            .setItems(lines.map { "${it.qty} × ${it.name}   ${rs(it.price * it.qty)}" }.toTypedArray()) { _, which ->
+                val line = lines[which]
+                Dialogs.askReason(this, getString(R.string.make_free_confirm, line.name), getString(R.string.make_free_ok)) { reason ->
+                    Manager.approve(this, Rules.PRICE_EDIT) { approval ->
+                        approval?.let(approvals::add)
+                        line.mrp = line.price
+                        line.price = 0.0
+                        line.basePrice = 0.0
+                        line.foc = reason
+                        line.name = getString(R.string.foc_name, line.name)
+                        renderGrid()
+                        renderCart()
+                    }
+                }
+            }
+            .show()
+    }
+
+    /** A long press on a line: pick an add-on from the menu's add-on categories; it goes in just below, for that item. */
+    private fun addOnFor(parent: CartLine) {
+        if (parent.key.startsWith("addon:")) return
+        val key = priceKey(channel, listing)
+        val choices = menu.filter { Offers.isAddOnCategory(it.category) }.flatMap { item ->
+            val sizes = item.sizesOn(key)
+            if (sizes.isEmpty()) listOf(Triple(item, null as String?, item.priceOn(key)))
+            else sizes.map { Triple(item, it.label as String?, it.priceOn(key)) }
+        }
+        if (choices.isEmpty()) {
+            Toast.makeText(this, getString(R.string.no_addons), Toast.LENGTH_LONG).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.addon_title, parent.name))
+            .setItems(choices.map { (i, v, p) -> i.name + (v?.let { " ($it)" } ?: "") + "   " + rs(p) }.toTypedArray()) { _, which ->
+                val (item, v, price) = choices[which]
+                val lineKey = "addon:" + parent.key + ":" + item.id + (v?.let { ":$it" } ?: "")
+                val existing = cart[lineKey]
+                if (existing != null) existing.qty += 1
+                else {
+                    val line = CartLine(lineKey, item.id, "+ " + item.name + (v?.let { " ($it)" } ?: ""), price, 1,
+                        note = getString(R.string.addon_for, parent.name), variant = v, tax = item.tax, basePrice = price)
+                    // Just below its item (and any add-ons it already has), so the kitchen reads them together.
+                    val entries = cart.entries.map { it.key to it.value }
+                    val after = entries.indexOfLast { (k, _) -> k == parent.key || k.startsWith("addon:" + parent.key + ":") }
+                    cart.clear()
+                    entries.forEachIndexed { i, (k, l) -> cart[k] = l; if (i == after) cart[lineKey] = line }
+                    if (after < 0) cart[lineKey] = line
+                }
+                renderGrid()
+                renderCart()
+            }
             .show()
     }
 
@@ -1248,7 +1384,7 @@ class MainActivity : ParchiActivity() {
             channel = ch,
             channelOrderId = if (ch != null) name.take(40).ifEmpty { null } else null,
             lines = cart.values.map {
-                SaleLine(it.name, it.price, it.qty, it.note, itemId = it.itemId, variant = it.variant, custom = it.itemId == null, taxRate = it.tax)
+                SaleLine(it.name, it.price, it.qty, it.note, itemId = it.itemId, variant = it.variant, custom = it.itemId == null, taxRate = it.tax, foc = it.foc, mrp = it.mrp)
             },
             payment = if (ch != null) ONLINE else payment,
             split = if (ch == null && payment == SPLIT) split.orEmpty() else emptyMap(),

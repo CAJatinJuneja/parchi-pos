@@ -299,11 +299,13 @@ class SalesActivity : ParchiActivity() {
         if (s.unsettled && !s.voided) {
             AlertDialog.Builder(this)
                 .setTitle(getString(R.string.bill_title, s.label, MainActivity.rs(s.total)) + (s.table?.let { "  ·  $it" } ?: ""))
-                .setItems(arrayOf(getString(R.string.settle_bill), getString(R.string.reprint_bill), getString(R.string.void_bill))) { _, which ->
+                .setItems(arrayOf(getString(R.string.settle_bill), getString(R.string.reprint_bill), getString(R.string.void_bill),
+                    getString(R.string.change_order_type, OrderType.label(this, s.type)))) { _, which ->
                     when (which) {
                         0 -> TableUi.settle(this, s, s.table ?: s.label) { load() }
                         1 -> reprint(s, bill = true, parchi = false)
                         2 -> Manager.approve(this, Rules.VOID_BILL) { confirmVoid(s, it) }
+                        3 -> changeOrderType(s)
                     }
                 }
                 .show()
@@ -316,7 +318,9 @@ class SalesActivity : ParchiActivity() {
             getString(if (s.voided) R.string.restore_bill else R.string.void_bill),
             getString(R.string.change_date),
             getString(R.string.change_payment_any),
-        ) + (if (counterBill(s)) arrayOf(getString(R.string.change_order_type, OrderType.label(this, s.type))) else emptyArray())
+        ) + (if (!s.voided) arrayOf(getString(R.string.change_order_type, OrderType.label(this, s.type))) else emptyArray()) +
+            // A Swiggy / Zomato order on the wrong platform or restaurant.
+            (if (s.online && !s.voided) arrayOf(getString(R.string.change_platform, platformLabel(s))) else emptyArray())
         // A custom title, because a stock one cuts off after two lines and the
         // point is to see what was on the bill before reprinting or voiding it.
         val header = text(getString(R.string.bill_title, s.label, MainActivity.rs(s.total)) +
@@ -335,16 +339,16 @@ class SalesActivity : ParchiActivity() {
                     4 -> Manager.approve(this, Rules.BACK_DATE) { changeDate(s, it) }
                     5 -> Manager.approve(this, Rules.CHANGE_PAYMENT) { changePayment(s, it) }
                     6 -> changeOrderType(s)
+                    7 -> Manager.approve(this, Rules.CHANGE_PAYMENT) { changePlatform(s, it) }
                 }
             }
             .show()
     }
 
-    /** A counter bill, not voided: its dine-in / takeaway can be put right. Tables and platforms fix their own. */
-    private fun counterBill(s: Sale) = !s.voided && s.table == null && s.orderId == null && s.channel == null && !s.online
-
     private fun changeOrderType(s: Sale) {
-        val types = listOf(OrderType.DINE_IN, OrderType.TAKEAWAY)
+        // Any bill can be put right: a table that took its food away, a
+        // counter bill rung as the wrong one, a platform order picked up.
+        val types = if (s.online) listOf(OrderType.DELIVERY, OrderType.TAKEAWAY) else listOf(OrderType.DINE_IN, OrderType.TAKEAWAY)
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.order_type_title, s.label))
             .setSingleChoiceItems(types.map { OrderType.label(this, it) }.toTypedArray(), types.indexOf(s.type)) { d, which ->
@@ -392,6 +396,28 @@ class SalesActivity : ParchiActivity() {
             Sales.setVoided(this, s.uid, true, reason, approval)
             load()
         }
+    }
+
+    /** "Swiggy · Chaska Club", or "Zomato". */
+    private fun platformLabel(s: Sale) = Channels.label(this, s.channel) + (s.listingName?.let { " · $it" } ?: "")
+
+    /** Moves a platform order to another platform or restaurant: the platform's prices follow. */
+    private fun changePlatform(s: Sale, approval: Manager.Approval?) {
+        val accounts = Payouts.accounts(this, Channels.available(this).filter { it != Channels.OTHER }.ifEmpty { listOf(Channels.SWIGGY, Channels.ZOMATO) })
+            .filter { it.channel != s.channel || it.listing?.id != s.listing }
+        if (accounts.isEmpty()) { toast(getString(R.string.no_other_platform)); return }
+        val names = accounts.map { Channels.label(this, it.channel) + (it.listing?.let { l -> " · ${l.name}" } ?: "") }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.change_platform_title, s.label))
+            .setItems(names.toTypedArray()) { _, which ->
+                val to = accounts[which]
+                Sales.setChannel(this, s.uid, to.channel, to.listing, approval)
+                Sync.kick(this)
+                load()
+                val now = Store.bill(this, s.uid)
+                toast(getString(R.string.platform_changed, s.label, names[which], MainActivity.rs(now?.total ?: s.total)))
+            }
+            .show()
     }
 
     /** Cash, UPI or credit. Moving to credit needs a customer name, since that is the account it goes on. */

@@ -56,6 +56,9 @@ object Summary {
             append("UPI: ${rs(live.sumOf { it.paidUpi })}\n")
             val split = live.filter { it.payment == SPLIT }
             if (split.isNotEmpty()) append("Split (in Cash and UPI above): ${bills(split.size)}, ${rs(split.sumOf { it.total })}\n")
+            // Freebies: ₹0 on the bills, what they would have cost here.
+            val free = live.flatMap { it.lines }.filter { it.foc != null }
+            if (free.isNotEmpty()) append("Freebies (FOC): ${free.sumOf { it.qty }}, worth ${rs(free.sumOf { (it.mrp ?: 0.0) * it.qty })}\n")
             val types = byType(live)
             if (types.isNotEmpty()) append(types.joinToString(" · ") { (t, n, amt) -> "${typeName(t)} ${rs(amt)} ($n)" } + "\n")
             // Table bills printed and not paid yet: in the total, in no payment.

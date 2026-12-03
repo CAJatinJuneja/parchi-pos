@@ -70,11 +70,11 @@ class SplitPaymentTest {
         assertTrue(slip.contains("Paid: Cash Rs.100.00 + UPI Rs.79.00"))
 
         val csv = Sales.toCsv(day.sortedBy { it.token }).lines()
-        assertTrue(csv[0].endsWith(",paid_cash,paid_upi"))
+        assertTrue(csv[0].endsWith(",paid_cash,paid_upi,foc,foc_worth"))
         assertEquals(listOf("SPLIT"), listOf(csv[1].split(",")[6]))
-        assertEquals(listOf("100.00", "79.00"), csv[1].split(",").takeLast(2))
-        assertEquals(listOf("50.00", ""), csv[2].split(",").takeLast(2))
-        assertEquals(listOf("", "30.00"), csv[3].split(",").takeLast(2))
+        assertEquals(listOf("100.00", "79.00"), csv[1].split(",").dropLast(2).takeLast(2))
+        assertEquals(listOf("50.00", ""), csv[2].split(",").dropLast(2).takeLast(2))
+        assertEquals(listOf("", "30.00"), csv[3].split(",").dropLast(2).takeLast(2))
     }
 
     @Test fun aSplitBillCanChangeAndGoBack() {

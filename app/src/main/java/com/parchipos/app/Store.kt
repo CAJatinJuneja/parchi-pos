@@ -521,6 +521,9 @@ internal object Bills {
                     if (l.variant != null) put("variant", l.variant)
                     if (l.custom) put("custom", true)
                     if (l.taxRate != null) put("taxRate", l.taxRate)
+                    // A freebie: the offer, and what it was worth (paise).
+                    if (l.foc != null) put("foc", l.foc)
+                    if (l.mrp != null) put("mrp", Protocol.paise(l.mrp))
                 })
             }
         })
@@ -564,6 +567,8 @@ internal object Bills {
                 variant = l.optStringOrNull("variant"),
                 custom = l.optBoolean("custom", false),
                 taxRate = if (l.has("taxRate") && !l.isNull("taxRate")) l.getDouble("taxRate") else null,
+                foc = l.optStringOrNull("foc"),
+                mrp = if (l.has("mrp") && !l.isNull("mrp")) Protocol.rupees(l.optLong("mrp")) else null,
             )
         }
         return Sale(

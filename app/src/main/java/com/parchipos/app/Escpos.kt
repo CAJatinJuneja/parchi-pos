@@ -112,8 +112,8 @@ object Escpos {
             b.line(
                 names.first().padEnd(nameW) + " " +
                     l.qty.toString().padStart(qtyW) + " " +
-                    plain(l.price).padStart(rateW) + " " +
-                    plain(l.amount).padStart(amtW)
+                    plain(if (l.foc != null) l.mrp ?: 0.0 else l.price).padStart(rateW) + " " +
+                    (if (l.foc != null) "FREE" else plain(l.amount)).padStart(amtW)
             )
             names.drop(1).forEach { b.line("  $it") }
             if (l.note.isNotBlank()) wrap("> ${l.note}", w - 2).forEach { b.line("  $it") }

@@ -24,6 +24,13 @@ data class SaleLine(
     val custom: Boolean = false,
     /** GST percent in force when it was rung up; later rate changes never rewrite old bills. */
     val taxRate: Double? = null,
+    /**
+     * Given free of charge (price 0): the offer or reason, "Free Mini waffle on ₹399+".
+     * Null for a line the customer pays for.
+     */
+    val foc: String? = null,
+    /** A free line's usual price each, rupees: what the freebie was worth. */
+    val mrp: Double? = null,
 ) {
     val amount: Double get() = price * qty
 }
@@ -222,6 +229,28 @@ object Sales {
         it.copy(payment = payment, split = if (payment == SPLIT) split else emptyMap(), customer = name, customerId = if (payment == CREDIT) Customers.ensure(c, name) else null, settledAt = Cloud.now(c))
     }
 
+    /**
+     * A platform order put on the wrong platform or restaurant (Swiggy for
+     * Zomato, say). Its lines take the right platform's prices from the menu
+     * (a line the menu doesn't price there keeps its own), so its total and
+     * expected payout follow. Both the payment group (the platform) and the
+     * content (the listing and lines) are stamped.
+     */
+    fun setChannel(c: Context, uid: String, channel: String, listing: Payouts.Listing?, approval: Manager.Approval? = null) {
+        val menu = Menu.all(c).associateBy { it.id }
+        val key = channel + (listing?.let { ":" + it.id } ?: "")
+        edit(c, uid, "payment", approval) { s ->
+            val lines = s.lines.map { l ->
+                val item = l.itemId?.let(menu::get) ?: return@map l
+                val price = if (l.variant != null) item.sizesOn(key).find { it.label == l.variant }?.priceOn(key) else item.priceOn(key)
+                if (price == null) l else l.copy(price = price)
+            }
+            s.copy(channel = channel, payment = ONLINE, listing = listing?.id, listingName = listing?.name, lines = lines)
+        }
+        // The listing and the lines are content: stamp it too, so the change wins a merge there as well.
+        edit(c, uid, "content", null) { it }
+    }
+
     /** Dine-in rung up as takeaway, or the other way round: the packing in the BOM follows. */
     fun setOrderType(c: Context, uid: String, type: String) = edit(c, uid, "content", null) { it.copy(orderType = type) }
 
@@ -331,7 +360,7 @@ object Sales {
     fun toCsv(sales: List<Sale>): String {
         val date = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val time = SimpleDateFormat("HH:mm", Locale.US)
-        val sb = StringBuilder("date,time,token,bill_id,phone,customer,payment,status,void_reason,item,note,qty,rate,amount,bill_discount,discount_reason,bill_total,order_type,channel,channel_order_id,listing_name,packing,paid_cash,paid_upi\n")
+        val sb = StringBuilder("date,time,token,bill_id,phone,customer,payment,status,void_reason,item,note,qty,rate,amount,bill_discount,discount_reason,bill_total,order_type,channel,channel_order_id,listing_name,packing,paid_cash,paid_upi,foc,foc_worth\n")
         for (s in sales) {
             val d = Date(s.time)
             for (l in s.lines) {
@@ -346,6 +375,8 @@ object Sales {
                     // What came in by cash and by UPI: all of a Cash or UPI bill, each part of a split one.
                     // A voided bill brought nothing in.
                     if (!s.voided && s.paidCash > 0) money(s.paidCash) else "", if (!s.voided && s.paidUpi > 0) money(s.paidUpi) else "",
+                    // Given free: the offer or reason, and what it would have cost.
+                    l.foc ?: "", if (l.foc != null) money((l.mrp ?: 0.0) * l.qty) else "",
                 ).joinToString(",") { csvCell(it) }).append('\n')
             }
         }
