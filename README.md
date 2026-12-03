@@ -102,6 +102,12 @@ and has nothing listening on a port.
   press **Print**, which prints the bill and the parchi.
 - **Credit (udhaar)** puts the bill on the customer's account and needs their
   name. The name box suggests customers who already have an account.
+- **Split** is for a bill paid partly in cash and partly by UPI. On **Print**
+  or **Save**, type the cash received; the rest is UPI. The bill prints
+  *Paid: Cash Rs.100 + UPI Rs.79*. Each part counts with its own payment
+  everywhere: the Cash and UPI tiles, cash in hand, the shared summary, and
+  the CSV (`paid_cash`, `paid_upi`). A table bill can be settled the same way
+  (**Split: part Cash, part UPI**).
 - **Save** next to it records the sale without printing either slip. It gets a
   token like any other sale, and you can print it later from **Sales**.
 - **Missed a bill on an earlier day?** In **Sales**, go back to that day and
@@ -111,8 +117,9 @@ and has nothing listening on a port.
 - **Bill on the wrong day?** In **Sales**, tap it and pick **Change date**. It
   moves to that day with the next token there.
 - **Wrong payment mode?** Tap the bill in **Sales** and pick **Change
-  payment**, then Cash, UPI or Credit. The day's split and the customer's
-  balance follow.
+  payment**, then Cash, UPI, Split or Credit. Split asks for the new cash
+  part, so a split bill's amounts can be corrected too. The day's figures
+  and the customer's balance follow.
 - The sale is saved **before** anything prints, and the cart clears straight
   away for the next customer. If a printer is off or out of range, the app
   says which slip didn't print and offers **Retry** for just that slip. The

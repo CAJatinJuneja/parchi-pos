@@ -501,6 +501,13 @@
                 style="@style/PayButton"
                 android:layout_marginStart="8dp"
                 android:text="@string/pay_credit" />
+
+            <!-- Part cash, part UPI: the amounts are asked for on Print / Save. -->
+            <Button
+                android:id="@+id/paySplit"
+                style="@style/PayButton"
+                android:layout_marginStart="8dp"
+                android:text="@string/pay_split" />
         </LinearLayout>
 
         <LinearLayout

@@ -172,6 +172,15 @@
     <!-- Credit (udhaar), discount, void reason, save custom item -->
     <string name="btn_ledger">Dues</string>
     <string name="pay_credit">Credit</string>
+    <string name="pay_split">Split</string>
+    <string name="pay_split_long">Split: part Cash, part UPI</string>
+    <string name="split_title">Part Cash, part UPI</string>
+    <string name="split_total">Bill %1$s. How much in cash?</string>
+    <string name="split_cash_hint">Cash received (₹)</string>
+    <string name="split_upi_rest">Rest by UPI: %1$s</string>
+    <string name="split_upi_unknown">The rest is taken by UPI.</string>
+    <string name="split_err">Cash must be more than ₹0 and less than %1$s</string>
+    <string name="split_paid_line">Paid: %1$s</string>
     <string name="hint_customer_credit">Customer name (needed for credit)</string>
     <string name="err_credit_name">Credit needs the customer\'s name</string>
     <string name="err_credit_needs_name">This bill has no customer name, so it cannot go on credit.</string>

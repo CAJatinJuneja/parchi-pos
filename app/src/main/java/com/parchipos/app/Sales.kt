@@ -48,6 +48,8 @@ data class ApprovalNote(val action: String, val userId: String, val name: String
 const val CREDIT = "CREDIT"
 /** Paid to Swiggy or Zomato, which pays the shop later (plan §17). */
 const val ONLINE = "ONLINE"
+/** Paid partly in cash and partly by UPI: the parts are in [Sale.split]. */
+const val SPLIT = "SPLIT"
 
 data class Sale(
     val id: String,
@@ -121,7 +123,18 @@ data class Sale(
      */
     val listing: String? = null,
     val listingName: String? = null,
+    /**
+     * A [SPLIT] bill's parts, rupees: "CASH" and "UPI", adding up to [total].
+     * Empty for every other payment.
+     */
+    val split: Map<String, Double> = emptyMap(),
 ) {
+    /** What came into the drawer in cash for this bill: all of a cash bill, a split bill's cash part. */
+    val paidCash: Double get() = when (payment) { "CASH" -> total; SPLIT -> split["CASH"] ?: 0.0; else -> 0.0 }
+    /** What came in by UPI: all of a UPI bill, a split bill's UPI part. */
+    val paidUpi: Double get() = when (payment) { "UPI" -> total; SPLIT -> split["UPI"] ?: 0.0; else -> 0.0 }
+    /** "Cash ₹100 + UPI ₹79", for a split bill's slip and rows. */
+    fun splitText(rs: (Double) -> String): String = "Cash ${rs(split["CASH"] ?: 0.0)} + UPI ${rs(split["UPI"] ?: 0.0)}"
     /** [orderType], or what an older bill must have been: a table bill was eaten in, a platform's order delivered. */
     val type: String? get() = orderType ?: OrderType.implied(this)
     /** Paid to a platform, not at the counter: in the day's sales, in no drawer. */
@@ -193,8 +206,9 @@ object Sales {
      * For a bill rung up as Cash that was paid by UPI, or the other way round,
      * or put on the customer's account (connected, that account is a customer record).
      */
-    fun setPayment(c: Context, uid: String, payment: String, approval: Manager.Approval? = null) = edit(c, uid, "payment", approval) {
-        it.copy(payment = payment, customerId = if (payment == CREDIT) it.customerId ?: Customers.ensure(c, it.customer) else it.customerId,
+    fun setPayment(c: Context, uid: String, payment: String, approval: Manager.Approval? = null, split: Map<String, Double> = emptyMap()) = edit(c, uid, "payment", approval) {
+        it.copy(payment = payment, split = if (payment == SPLIT) split else emptyMap(),
+            customerId = if (payment == CREDIT) it.customerId ?: Customers.ensure(c, it.customer) else it.customerId,
             // Moved off a platform, it is the counter's again.
             channel = if (payment == ONLINE) it.channel else null, channelOrderId = if (payment == ONLINE) it.channelOrderId else null)
     }
@@ -203,9 +217,9 @@ object Sales {
      * A printed table bill is paid: how (credit goes on [customer]'s dues), and when. The first
      * payment of a bill is part of the sale, so it needs no PIN; changing it later is [setPayment].
      */
-    fun settle(c: Context, uid: String, payment: String, customer: String = "") = edit(c, uid, "payment", null) {
+    fun settle(c: Context, uid: String, payment: String, customer: String = "", split: Map<String, Double> = emptyMap()) = edit(c, uid, "payment", null) {
         val name = customer.trim().ifBlank { it.customer }
-        it.copy(payment = payment, customer = name, customerId = if (payment == CREDIT) Customers.ensure(c, name) else null, settledAt = Cloud.now(c))
+        it.copy(payment = payment, split = if (payment == SPLIT) split else emptyMap(), customer = name, customerId = if (payment == CREDIT) Customers.ensure(c, name) else null, settledAt = Cloud.now(c))
     }
 
     /** Dine-in rung up as takeaway, or the other way round: the packing in the BOM follows. */
@@ -317,7 +331,7 @@ object Sales {
     fun toCsv(sales: List<Sale>): String {
         val date = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val time = SimpleDateFormat("HH:mm", Locale.US)
-        val sb = StringBuilder("date,time,token,bill_id,phone,customer,payment,status,void_reason,item,note,qty,rate,amount,bill_discount,discount_reason,bill_total,order_type,channel,channel_order_id,listing_name,packing\n")
+        val sb = StringBuilder("date,time,token,bill_id,phone,customer,payment,status,void_reason,item,note,qty,rate,amount,bill_discount,discount_reason,bill_total,order_type,channel,channel_order_id,listing_name,packing,paid_cash,paid_upi\n")
         for (s in sales) {
             val d = Date(s.time)
             for (l in s.lines) {
@@ -329,6 +343,9 @@ object Sales {
                     // Swiggy / Zomato orders: which platform and restaurant, its order number, the packing it paid on.
                     // Blank on counter bills, so a reader can tell platform orders by a channel being there.
                     channelName(s.channel), s.channelOrderId ?: "", s.listingName ?: "", if (s.packing > 0) money(s.packing) else "",
+                    // What came in by cash and by UPI: all of a Cash or UPI bill, each part of a split one.
+                    // A voided bill brought nothing in.
+                    if (!s.voided && s.paidCash > 0) money(s.paidCash) else "", if (!s.voided && s.paidUpi > 0) money(s.paidUpi) else "",
                 ).joinToString(",") { csvCell(it) }).append('\n')
             }
         }

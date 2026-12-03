@@ -138,8 +138,9 @@ class SalesActivity : ParchiActivity() {
         findViewById<Button>(R.id.btnShare).visibility = if (hideTotals) View.GONE else View.VISIBLE
         dayTotal.text = if (hideTotals) getString(R.string.totals_hidden) else MainActivity.rs(live.sumOf { it.total })
         if (!hideTotals) Type.fit(dayTotal, cardWidth())
-        val cash = live.filter { it.payment == "CASH" }.sumOf { it.total }
-        val upi = live.filter { it.payment == "UPI" }.sumOf { it.total }
+        // A split bill's parts go to their own tiles: its cash into the drawer, its UPI to UPI.
+        val cash = live.sumOf { it.paidCash }
+        val upi = live.sumOf { it.paidUpi }
         val credit = live.filter { it.onCredit }.sumOf { it.total }
         // Swiggy and Zomato orders: sales, but the platform has the money.
         val online = live.filter { it.online }
@@ -292,6 +293,7 @@ class SalesActivity : ParchiActivity() {
     private fun billActions(s: Sale) {
         val detail = s.lines.joinToString("\n") { "${it.qty} × ${it.name}   ${MainActivity.rs(it.amount)}" } +
             (if (s.discount > 0) "\n" + getString(R.string.discount_line, MainActivity.rs(s.discount), s.discountReason) else "") +
+            (if (s.payment == SPLIT) "\n" + getString(R.string.split_paid_line, s.splitText(MainActivity::rs)) else "") +
             (if (s.voided) "\n\n" + getString(R.string.voided_because, s.voidReason) else "")
         // A table bill printed and not paid yet: settling it comes first.
         if (s.unsettled && !s.voided) {
@@ -394,9 +396,10 @@ class SalesActivity : ParchiActivity() {
 
     /** Cash, UPI or credit. Moving to credit needs a customer name, since that is the account it goes on. */
     private fun changePayment(s: Sale, approval: Manager.Approval?) {
-        val modes = listOf("CASH", "UPI", CREDIT).filter { it != s.payment }
+        // A split bill can be split again with other amounts, so Split stays on offer.
+        val modes = listOf("CASH", "UPI", SPLIT, CREDIT).filter { it != s.payment || it == SPLIT }
         val names = modes.map {
-            when (it) { "CASH" -> getString(R.string.pay_cash); "UPI" -> getString(R.string.pay_upi); else -> getString(R.string.pay_credit) }
+            when (it) { "CASH" -> getString(R.string.pay_cash); "UPI" -> getString(R.string.pay_upi); SPLIT -> getString(R.string.pay_split_long); else -> getString(R.string.pay_credit) }
         }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.change_payment_title, s.label))
@@ -404,6 +407,14 @@ class SalesActivity : ParchiActivity() {
                 val to = modes[which]
                 if (to == CREDIT && s.customer.isBlank()) {
                     toast(getString(R.string.err_credit_needs_name))
+                    return@setItems
+                }
+                if (to == SPLIT) {
+                    SplitPay.ask(this, s.total, s.split) { parts ->
+                        Sales.setPayment(this, s.uid, SPLIT, approval, parts)
+                        load()
+                        toast(getString(R.string.payment_changed, s.label, s.copy(payment = SPLIT, split = parts).splitText(MainActivity::rs)))
+                    }
                     return@setItems
                 }
                 Sales.setPayment(this, s.uid, to, approval)
@@ -892,6 +903,7 @@ class SalesActivity : ParchiActivity() {
         s.onCredit -> Triple(getString(R.string.pay_credit), R.color.warn, R.color.warn_soft)
         s.online -> Triple(Channels.label(this, s.channel), R.color.ok, R.color.ok_soft)
         s.payment == "UPI" -> Triple(getString(R.string.pay_upi), R.color.accent, R.color.accent_soft)
+        s.payment == SPLIT -> Triple(getString(R.string.pay_split), R.color.accent, R.color.accent_soft)
         else -> Triple(getString(R.string.pay_cash), R.color.ok, R.color.ok_soft)
     }
 

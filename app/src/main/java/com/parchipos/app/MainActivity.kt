@@ -214,6 +214,7 @@ class MainActivity : ParchiActivity() {
         findViewById<Button>(R.id.typeTakeaway).setOnClickListener { orderType = OrderType.TAKEAWAY; renderPayment() }
         payCash.setOnClickListener { payment = "CASH"; renderPayment() }
         payUpi.setOnClickListener { payment = "UPI"; renderPayment() }
+        findViewById<Button>(R.id.paySplit).setOnClickListener { payment = SPLIT; renderPayment() }
         payCredit.setOnClickListener {
             payment = CREDIT
             renderPayment()
@@ -910,7 +911,8 @@ class MainActivity : ParchiActivity() {
             return
         }
         customer.hint = getString(if (payment == CREDIT) R.string.hint_customer_credit else R.string.hint_customer)
-        listOf(Triple(payCash, "CASH", R.string.pay_cash), Triple(payUpi, "UPI", R.string.pay_upi), Triple(payCredit, CREDIT, R.string.pay_credit)).forEach { (b, mode, label) ->
+        listOf(Triple(payCash, "CASH", R.string.pay_cash), Triple(payUpi, "UPI", R.string.pay_upi), Triple(payCredit, CREDIT, R.string.pay_credit),
+            Triple(findViewById<Button>(R.id.paySplit), SPLIT, R.string.pay_split)).forEach { (b, mode, label) ->
             val on = payment == mode
             // Chosen is shown by a tick as well as the colour.
             b.text = (if (on) "✓ " else "") + getString(label)
@@ -1177,7 +1179,7 @@ class MainActivity : ParchiActivity() {
     }
 
     /** `printSlips = false` records the sale and skips both slips; Sales can print it later. */
-    private fun charge(printSlips: Boolean) {
+    private fun charge(printSlips: Boolean, split: Map<String, Double>? = null) {
         if (cart.isEmpty()) return
         if (inTable) { sendRound(); return }
         val name = customer.text.toString().trim()
@@ -1188,12 +1190,18 @@ class MainActivity : ParchiActivity() {
             customer.requestFocus()
             return
         }
+        // Part cash, part UPI: how much of the final total came in cash, asked once the bill is complete.
+        if (ch == null && payment == SPLIT && split == null) {
+            val sub = cart.values.sumOf { it.price * it.qty }
+            SplitPay.ask(this, sub - discountAmount(sub)) { parts -> charge(printSlips, parts) }
+            return
+        }
         // The cart may have shrunk since the discount was approved: a bigger share of the bill needs its own PIN.
         val subtotalNow = cart.values.sumOf { it.price * it.qty }
         if (Rules.discountNeedsPin(this, discountAmount(subtotalNow), subtotalNow) && approvals.none { it.action == Rules.DISCOUNT }) {
             Manager.approve(this, Rules.DISCOUNT) { approval ->
                 approval?.let(approvals::add)
-                if (approval != null || !Rules.needsPin(this, Rules.DISCOUNT)) charge(printSlips)
+                if (approval != null || !Rules.needsPin(this, Rules.DISCOUNT)) charge(printSlips, split)
             }
             return
         }
@@ -1243,6 +1251,7 @@ class MainActivity : ParchiActivity() {
                 SaleLine(it.name, it.price, it.qty, it.note, itemId = it.itemId, variant = it.variant, custom = it.itemId == null, taxRate = it.tax)
             },
             payment = if (ch != null) ONLINE else payment,
+            split = if (ch == null && payment == SPLIT) split.orEmpty() else emptyMap(),
             customer = if (ch != null) "" else name,
             discount = discountAmount(cart.values.sumOf { it.price * it.qty }),
             discountReason = discountReason,

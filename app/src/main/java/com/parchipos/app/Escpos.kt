@@ -133,6 +133,8 @@ object Escpos {
             sale.unsettled -> "To pay: Rs." + Sales.money(sale.total)
             sale.onCredit -> "On credit - to pay"
             sale.online -> "Paid on " + channelName(sale.channel) + (sale.channelOrderId?.let { " #$it" } ?: "")
+            // "Paid: Cash Rs.100.00 + UPI Rs.79.00"
+            sale.payment == SPLIT -> "Paid: " + sale.splitText { "Rs." + Sales.money(it) }
             else -> "Paid: ${sale.payment}"
         }
         b.line(row2(paid, if (shop.gstin.isNotBlank()) "Incl. of GST" else "", w))
