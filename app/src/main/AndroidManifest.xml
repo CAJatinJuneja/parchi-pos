@@ -72,6 +72,12 @@
             android:label="@string/title_sales" />
 
         <activity
+            android:name=".StockActivity"
+            android:exported="false"
+            android:label="@string/title_stock"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+
+        <activity
             android:name=".LedgerActivity"
             android:exported="false"
             android:label="@string/title_ledger" />

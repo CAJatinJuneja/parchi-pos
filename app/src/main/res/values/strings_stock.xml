@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The stock book: purchases, wastage and the closing count. -->
+<resources>
+    <string name="btn_stock">Stock</string>
+    <string name="title_stock">Stock</string>
+
+    <string name="stock_add_purchase">+ Purchase</string>
+    <string name="stock_add_waste">+ Wastage</string>
+    <string name="stock_closing_count">Closing count</string>
+    <string name="stock_day_book">Day book</string>
+    <string name="stock_entries">Entries</string>
+    <string name="stock_no_entries">Nothing entered for this day yet.</string>
+    <string name="stock_export_day">Export day book</string>
+    <string name="stock_export_all">Export all stock</string>
+    <string name="stock_rules">Ad hoc rules</string>
+    <string name="stock_save">Save</string>
+
+    <string name="stock_summary_bought">Bought %1$s in %2$d purchases</string>
+    <string name="stock_summary_wasted">Wasted %1$s</string>
+    <string name="stock_summary_waiting">%1$d ad hoc purchases (%2$s) waiting for approval</string>
+    <string name="stock_sync_off">Not synced: add the IceCreamOS key in Settings → Cloud sync.</string>
+    <string name="stock_not_synced_n">↑ %1$d entries not synced</string>
+
+    <string name="stock_book_empty">Count what is left at closing, and enter purchases and wastage as they happen. Each item\'s day shows here.</string>
+    <string name="stock_book_not_counted">not counted yet, expect %1$s</string>
+    <string name="stock_book_count_it">count it at closing to see what was used</string>
+    <string name="stock_book_first_count">first count: usage shows from tomorrow</string>
+    <string name="stock_book_more_than_expected">%1$s more counted than expected: a purchase may not be entered</string>
+    <string name="stock_book_used">used %1$s</string>
+
+    <string name="stock_row_bought">Bought %1$s %2$s %3$s</string>
+    <string name="stock_row_wasted">Wasted %1$s %2$s %3$s</string>
+    <string name="stock_row_counted">Counted %1$s %2$s %3$s</string>
+    <string name="stock_flag_waiting">⚑ ad hoc, waiting for approval</string>
+    <string name="stock_flag_approved">✓ approved</string>
+    <string name="stock_flag_rejected">✕ rejected</string>
+    <string name="stock_void">Void</string>
+    <string name="stock_restore">Restore</string>
+
+    <string name="stock_item">Item</string>
+    <string name="stock_unit">Unit (kg, L, pcs…)</string>
+    <string name="stock_rate_per_unit">Rate per unit (₹)</string>
+    <string name="stock_supplier">Supplier</string>
+    <string name="stock_paid_by">Paid by</string>
+    <string name="stock_pay_credit">Credit</string>
+    <string name="stock_reason">Reason</string>
+    <string name="stock_note">Note (optional)</string>
+    <string name="stock_need_item">Enter the item</string>
+    <string name="stock_need_qty">Enter a quantity</string>
+    <string name="stock_need_rate">Enter the rate per unit</string>
+
+    <string name="stock_saved_purchase">Saved: %1$s, %2$s</string>
+    <string name="stock_adhoc_title">Ad hoc purchase</string>
+    <string name="stock_adhoc_body">This %1$s purchase will be flagged for the owner to approve:\n\n%2$s</string>
+    <string name="stock_adhoc_save">Save and flag</string>
+    <string name="stock_saved_adhoc">Saved %1$s, flagged for approval</string>
+    <string name="stock_saved_waste">Wastage saved: %1$s %2$s</string>
+
+    <string name="stock_count_no_items">No items yet. Add one below, or enter a purchase first.</string>
+    <string name="stock_expect">expect %1$s</string>
+    <string name="stock_count_left">Left now</string>
+    <string name="stock_count_new_item">Count a new item</string>
+    <string name="stock_count_nothing">Nothing new to save</string>
+    <string name="stock_saved_count">Closing count saved for %1$d items</string>
+
+    <string name="stock_rules_help">A purchase is ad hoc, and waits for the owner\'s approval, when it is over the limit or from a supplier not on the list. Leave the list empty to skip the supplier check, or set the limit to 0 to skip the amount check.</string>
+    <string name="stock_rules_limit">Limit per purchase (₹)</string>
+    <string name="stock_rules_suppliers">Regular suppliers</string>
+    <string name="stock_rules_suppliers_hint">One per line</string>
+    <string name="stock_summary_difference">Unexplained difference on %1$d items: %2$s short. Kept apart from wastage, for checking.</string>
+    <string name="stock_sales_unlinked">sales not linked</string>
+    <string name="stock_line_movement">open %1$s · +%2$s bought · %3$s sold · −%4$s wasted</string>
+    <string name="stock_line_calc_only">should be %1$s at closing, not counted yet</string>
+    <string name="stock_line_close">calculated %1$s · counted %2$s</string>
+    <string name="stock_line_diff_none">no difference</string>
+    <string name="stock_line_diff">DIFFERENCE %1$s (%2$s) %3$s, check</string>
+    <string name="stock_diff_short">short</string>
+    <string name="stock_diff_over">over</string>
+    <string name="stock_links">Sales links</string>
+    <string name="stock_links_help">Tell Parchi how much stock each menu item uses, so sales come off the statement. A menu item with the same name as a stock item uses one per sale without a link. A plain item name covers every size of it, unless a size has its own link.</string>
+    <string name="stock_links_none">No links yet.</string>
+    <string name="stock_link_row">%1$s uses %2$s of %3$s</string>
+    <string name="stock_link_remove_q">Remove the link from %1$s to %2$s?</string>
+    <string name="stock_link_remove">Remove</string>
+    <string name="stock_link_add">Add a link</string>
+    <string name="stock_link_menu">Menu item</string>
+    <string name="stock_link_per">Stock used per sale</string>
+    <string name="stock_link_need_all">Fill in the menu item, the stock item and how much one sale uses.</string>
+    <string name="stock_link_saved">Linked %1$s to %2$s</string>
+</resources>

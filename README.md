@@ -283,6 +283,51 @@ orders and leave it off dine-in, and profit can be read by order type.
 - Each bill is sent with `orderType` set to `DINE_IN`, `TAKEAWAY` or
   `DELIVERY`, to Parchi Cloud and to IceCreamOS.
 
+## Stock
+
+**Stock**, in the till's navigation, is the stock book: raw materials such as
+milk, cones, tubs and syrup, not menu items. It sits beside the wastage
+register rather than replacing it.
+
+- **+ Purchase**: item, quantity, unit, rate per unit, supplier and how it
+  was paid (Cash, UPI or Credit). Picking a known item fills in its unit and
+  last price.
+- **+ Wastage** opens the wastage register (below) on the same day. A raw
+  material written off there counts against that item; a dish written off
+  counts as the stock it is made of, through the sales links.
+- **Closing count**: at the end of the day, type what is left of each item.
+  Each box shows the calculated closing. A recount the same day replaces the
+  earlier one.
+- **Stock statement**: for each item, opening (the last count), purchases,
+  sales, wastage, **calculated closing** = opening + purchases − sales −
+  wastage, the **actual** count and the **difference** = actual − calculated,
+  with its value at the latest price. The difference is never booked as
+  wastage: it stays on its own line, marked to check, so stock that left
+  without a bill or a wastage entry stays visible.
+- **Sales links**: how much stock one sale of a menu item uses ("Mango cup
+  uses 0.1 kg of Mango tub"). A plain item name covers all its sizes unless a
+  size has its own link. A menu item with the same name as a stock item (a
+  bottled drink) uses one per sale without a link. Until an item is linked,
+  the statement says "sales not linked" and its difference includes sales.
+  Voided bills don't count; every phone's synced bills do.
+- **Ad hoc purchases**: a purchase over the limit (₹1,000 to start) or from a
+  supplier not on the regular list is saved and flagged **waiting for
+  approval**. The owner approves or rejects it in IceCreamOS, and the answer
+  comes back on the next sync. A rejected purchase is struck through and left
+  out of the statement. Set the limit and the list under **Ad hoc rules**.
+- Tap an entry to void or restore it. Entries can go on an earlier day by
+  moving back with ‹ first.
+- **Export day book** and **Export all stock** save CSVs, one row per item
+  per day, or one row per entry, for a spreadsheet or the dashboard.
+
+Stock entries, with each day's sales use and the wastage register as stock
+lines, sync with the same IceCreamOS key as bills, to
+`/api/pos-sync/stock`, after each entry and whenever Stock opens. Until the
+server takes them, they wait on the phone and show **↑ not synced**. Each
+place the book syncs to keeps its own record of what it has, so a second one
+(Omni POS) can be added in `StockSync.targets` and gets the whole book once.
+
+
 ## Wastage
 
 Food or stock thrown away: spoiled, burnt, dropped or sent back.

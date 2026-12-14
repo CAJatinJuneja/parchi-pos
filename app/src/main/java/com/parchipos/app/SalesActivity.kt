@@ -81,6 +81,12 @@ class SalesActivity : ParchiActivity() {
         findViewById<Button>(R.id.btnExportAll).setOnClickListener {
             export(Sales.toCsv(Sales.all(this)), "sales-all-${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}.csv")
         }
+
+        // Opened from Stock → + Wastage: the same register, on the day shown there.
+        intent.getLongExtra(EXTRA_WASTAGE_DAY, 0L).takeIf { it > 0 }?.let { at ->
+            day.timeInMillis = at
+            window.decorView.post { if (!isFinishing) addWastage() }
+        }
     }
 
     /** What [load] last showed; a sync that brought nothing new leaves the screen alone. */
@@ -895,5 +901,7 @@ class SalesActivity : ParchiActivity() {
 
     companion object {
         private const val REQ_EXPORT = 7
+        /** Day (millis) to open on with the wastage form up. */
+        const val EXTRA_WASTAGE_DAY = "wastageDay"
     }
 }

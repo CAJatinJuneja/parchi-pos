@@ -529,7 +529,7 @@ class SettingsActivity : ParchiActivity() {
         if (bad != null) { if (!quiet) toast(bad); return false }
         Prefs.save(this, bill, kitchen, shop)
         val headerSaved = saveCloudHeader(quiet)
-        if (Prefs.saveSync(this, serverUrl.text.toString(), syncKey.text.toString())) Sync.forget(this)
+        if (Prefs.saveSync(this, serverUrl.text.toString(), syncKey.text.toString())) { Sync.forget(this); StockSync.forget(this) }
         if (!quiet && !headerSaved) toast(getString(R.string.toast_saved))
         return true
     }

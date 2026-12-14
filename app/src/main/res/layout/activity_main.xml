@@ -88,6 +88,12 @@
             android:drawableStart="@drawable/ic_nav_sales" />
 
         <Button
+            android:id="@+id/btnStock"
+            style="@style/NavButton"
+            android:contentDescription="@string/btn_stock"
+            android:drawableStart="@drawable/ic_nav_stock" />
+
+        <Button
             android:id="@+id/btnLedger"
             style="@style/NavButton"
             android:contentDescription="@string/btn_ledger"

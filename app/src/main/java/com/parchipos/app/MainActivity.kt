@@ -207,6 +207,7 @@ class MainActivity : ParchiActivity() {
 
         findViewById<Button>(R.id.btnSales).setOnClickListener { open(SalesActivity::class.java) }
         findViewById<Button>(R.id.btnMenu).setOnClickListener { open(MenuActivity::class.java) }
+        findViewById<Button>(R.id.btnStock).setOnClickListener { open(StockActivity::class.java) }
         findViewById<Button>(R.id.btnAddItems).setOnClickListener { open(MenuActivity::class.java) }
         findViewById<Button>(R.id.btnSettings).setOnClickListener { open(SettingsActivity::class.java) }
         orderType = OrderType.counterDefault(this)
@@ -450,6 +451,7 @@ class MainActivity : ParchiActivity() {
         row.visibility = if (inHeader) View.GONE else View.VISIBLE
         listOf(
             Triple(R.id.btnTables, R.string.btn_tables, R.drawable.ic_nav_tables), Triple(R.id.btnSales, R.string.btn_sales, R.drawable.ic_nav_sales),
+            Triple(R.id.btnStock, R.string.btn_stock, R.drawable.ic_nav_stock),
             Triple(R.id.btnLedger, R.string.btn_ledger, R.drawable.ic_nav_dues), Triple(R.id.btnMenu, R.string.btn_menu, R.drawable.ic_nav_menu),
             Triple(R.id.btnSettings, R.string.title_settings, R.drawable.ic_nav_settings),
         ).forEachIndexed { i, (id, label, icon) ->

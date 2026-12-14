@@ -170,7 +170,7 @@ object Sync {
         return msg
     }
 
-    private fun request(method: String, url: String, key: String, json: String?): Pair<Int, String> {
+    internal fun request(method: String, url: String, key: String, json: String?): Pair<Int, String> {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = method
             connectTimeout = 10000

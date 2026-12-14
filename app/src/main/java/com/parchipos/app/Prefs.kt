@@ -195,5 +195,28 @@ object Prefs {
     fun feedCursor(c: Context): String = p(c).getString("feedCursor", "")!!
     fun setFeedCursor(c: Context, cursor: String) = p(c).edit().putString("feedCursor", cursor).apply()
 
+    // ── Stock book ──────────────────────────────────────────────────────
+
+    /** A purchase over this many rupees is ad hoc and waits for approval. 0 turns the check off. */
+    fun adhocLimit(c: Context): Double = p(c).getFloat("adhocLimit", StockBook.DEF_ADHOC_LIMIT.toFloat()).toDouble()
+
+    /** Suppliers the shop buys from as a matter of course. Empty turns the supplier check off. */
+    fun regularSuppliers(c: Context): List<String> =
+        p(c).getString("regularSuppliers", "")!!.split('\n', ',').map { it.trim() }.filter { it.isNotEmpty() }
+
+    fun saveStockRules(c: Context, limit: Double, suppliers: List<String>) {
+        p(c).edit()
+            .putFloat("adhocLimit", limit.toFloat())
+            .putString("regularSuppliers", suppliers.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n"))
+            .apply()
+    }
+
+    fun stockSyncStatus(c: Context, target: String): Pair<Long, String> =
+        p(c).getLong("stockSyncAt_$target", 0) to p(c).getString("stockSyncError_$target", "")!!
+
+    fun saveStockSyncStatus(c: Context, target: String, error: String) {
+        p(c).edit().putLong("stockSyncAt_$target", System.currentTimeMillis()).putString("stockSyncError_$target", error).apply()
+    }
+
     internal fun p(c: Context) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 }
