@@ -306,6 +306,16 @@
                 android:textSize="@dimen/type_title" />
             </LinearLayout>
 
+            <!-- Guest QR orders from OmniPOS arrive as rounds on the table; one phone prints their KOT. -->
+            <CheckBox
+                android:id="@+id/printQrOrders"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="44dp"
+                android:text="@string/label_print_qr_orders"
+                android:textColor="@color/ink"
+                android:textSize="@dimen/type_body" />
+
             <CheckBox
                 android:id="@+id/smallPrint"
                 android:layout_width="match_parent"

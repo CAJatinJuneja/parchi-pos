@@ -755,4 +755,7 @@
     <string name="logo_saved">Logo saved. It prints at the top of every bill.</string>
     <string name="logo_failed">Could not read that picture.</string>
     <string name="logo_hint">A clear black-and-white logo prints best. Only the owner can change it.</string>
+    <string name="label_print_qr_orders">Print QR orders on this phone (guest orders from the table QR, accepted in OmniPOS)</string>
+    <string name="qr_kot_printed">QR order: %1$s round %2$d sent to the kitchen</string>
+    <string name="qr_kot_failed">QR order for %1$s did not print: %2$s</string>
 </resources>

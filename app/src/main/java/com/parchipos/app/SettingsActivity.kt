@@ -82,6 +82,10 @@ class SettingsActivity : ParchiActivity() {
         kitchenPaper = findViewById(R.id.kitchenPaper)
         smallPrint = findViewById(R.id.smallPrint)
         printBrand = findViewById(R.id.printBrand)
+        findViewById<CheckBox>(R.id.printQrOrders).apply {
+            isChecked = QrKot.enabled(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on -> QrKot.setEnabled(this@SettingsActivity, on) }
+        }
         shopName = findViewById(R.id.shopName)
         address = findViewById(R.id.address)
         phone = findViewById(R.id.phone)

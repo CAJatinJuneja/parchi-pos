@@ -289,6 +289,7 @@ object SyncEngine {
                 Store.put(c, "cloud.cursor", m.optLong("last").toString())
             }
         }
+        QrKot.arrived(c, me, records)
         return m.optBoolean("more")
     }
 
